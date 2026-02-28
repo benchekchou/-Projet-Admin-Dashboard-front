@@ -1,0 +1,197 @@
+<ion-header>
+  <ion-toolbar class="modern-toolbar">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/admin/packs" color="black">
+      </ion-back-button>
+    </ion-buttons>
+    <ion-title class="modern-title">
+      {{ isEditMode ? "Modifier le Pack" : "Nouveau Pack" }}
+    </ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <!-- Loading Spinner -->
+  <div *ngIf="isLoading" class="loading-container">
+    <ion-spinner name="crescent"></ion-spinner>
+    <p>Chargement du pack...</p>
+  </div>
+
+  <!-- Pack Form -->
+  <div *ngIf="!isLoading" class="form-container">
+    <ion-card class="form-card">
+      <ion-card-header>
+        <ion-card-title class="form-title" color="black">
+          {{ isEditMode ? "Modifier le Pack" : "Creer un Nouveau Pack" }}
+        </ion-card-title>
+      </ion-card-header>
+
+      <ion-card-content>
+        <!-- Debug info -->
+        <div *ngIf="!packForm.valid" class="debug-info"
+             style="background: rgba(255,165,0,0.1); padding: 10px; margin: 10px 0; border-radius: 5px; color: #fff;">
+          <p><strong>Formulaire invalide</strong></p>
+          <p><strong>Erreurs:</strong> {{ getFormErrors() | json }}</p>
+        </div>
+
+        <!-- Pack form -->
+        <form [formGroup]="packForm" (ngSubmit)="onSubmit()">
+
+          <!-- Pack Name -->
+          <ion-item class="form-item">
+            <ion-label position="stacked" color="primary">Nom du Pack *</ion-label>
+            <ion-input
+              formControlName="name"
+              placeholder="Entrez le nom du pack"
+              type="text"
+              [class.ion-invalid]="packForm.get('name')?.invalid && packForm.get('name')?.touched">
+            </ion-input>
+          </ion-item>
+          <div *ngIf="getFieldError('name')" class="error-message">
+            {{ getFieldError("name") }}
+          </div>
+
+          <!-- Pack Type -->
+          <ion-item class="form-item">
+            <ion-label position="stacked" color="primary">Type de Pack *</ion-label>
+            <ion-select
+              formControlName="type"
+              placeholder="Selectionnez le type"
+              [class.ion-invalid]="packForm.get('type')?.invalid && packForm.get('type')?.touched">
+              <ion-select-option value="bronze">Bronze</ion-select-option>
+              <ion-select-option value="silver">Silver</ion-select-option>
+              <ion-select-option value="gold">Gold</ion-select-option>
+            </ion-select>
+          </ion-item>
+          <div *ngIf="getFieldError('type')" class="error-message">
+            {{ getFieldError("type") }}
+          </div>
+
+          <!-- Pack Price (USD) -->
+          <ion-item class="form-item">
+            <ion-label position="stacked" color="primary">Prix (USD) *</ion-label>
+            <ion-input
+              formControlName="price_usd"
+              placeholder="0.00"
+              type="number"
+              step="0.01"
+              min="0.01"
+              [class.ion-invalid]="packForm.get('price_usd')?.invalid && packForm.get('price_usd')?.touched">
+            </ion-input>
+          </ion-item>
+          <div *ngIf="getFieldError('price_usd')" class="error-message">
+            {{ getFieldError("price_usd") }}
+          </div>
+
+          <!-- Pack Description -->
+          <ion-item class="form-item">
+            <ion-label position="stacked" color="primary">Description *</ion-label>
+            <ion-textarea
+              formControlName="description"
+              placeholder="Decrivez le contenu et les avantages de ce pack..."
+              [class.ion-invalid]="packForm.get('description')?.invalid && packForm.get('description')?.touched">
+            </ion-textarea>
+          </ion-item>
+          <div *ngIf="getFieldError('description')" class="error-message">
+            {{ getFieldError("description") }}
+          </div>
+
+          <!-- Image URL -->
+          <!-- <ion-item class="form-item">
+            <ion-label position="stacked" color="primary">Image (URL) *</ion-label>
+            <ion-input
+              formControlName="image_url"
+              placeholder="https://exemple.com/pack.jpg"
+              type="url"
+              [class.ion-invalid]="packForm.get('image_url')?.invalid && packForm.get('image_url')?.touched">
+            </ion-input>
+          </ion-item>
+          <div *ngIf="getFieldError('image_url')" class="error-message">
+            {{ getFieldError("image_url") }}
+          </div> -->
+
+          <!-- Image Upload -->
+          <div class="image-input-container">
+            <input
+              #fileInput
+              type="file"
+              accept="image/*"
+              (change)="onFileSelected($event)"
+              style="display: none;"
+            />
+            <ion-button
+              fill="outline"
+              color="primary"
+              (click)="fileInput.click()"
+              [disabled]="isUploading">
+              <ion-icon name="cloud-upload-outline" slot="start"></ion-icon>
+              {{ selectedFile ? "Changer l'image" : "Choisir une image" }}
+            </ion-button>
+            <ion-note color="medium">
+              Vous pouvez televerser une image pour renseigner automatiquement l'URL.
+            </ion-note>
+          </div>
+          <ion-note color="medium" *ngIf="selectedFile">
+            Fichier selectionne : {{ selectedFile.name }}
+          </ion-note>
+          <div *ngIf="packForm.value.image_url" class="image-preview">
+            <img [src]="packForm.value.image_url" alt="Apercu du pack" />
+          </div>
+
+          <!-- Limited Quantity -->
+          <ion-item class="form-item">
+            <ion-label position="stacked" color="primary">Quantite limitee (laisser vide si illimitee)</ion-label>
+            <ion-input
+              formControlName="limited_quantity"
+              placeholder="ex: 10"
+              type="number"
+              min="0">
+            </ion-input>
+          </ion-item>
+
+          <!-- Bonus Threshold -->
+          <ion-item class="form-item toggle-item">
+            <ion-label color="primary">Inclut un bonus</ion-label>
+            <ion-toggle formControlName="bonus_threshold" color="primary"></ion-toggle>
+          </ion-item>
+
+          <!-- Pack Status -->
+          <ion-item class="form-item toggle-item">
+            <ion-label color="primary">Pack actif</ion-label>
+            <ion-toggle formControlName="is_active" color="primary"></ion-toggle>
+          </ion-item>
+          <!-- Form Actions -->
+          <div class="form-actions">
+            <ion-button
+              type="button"
+              fill="outline"
+              color="medium"
+              (click)="goBack()"
+              [disabled]="isSaving">
+              Annuler
+            </ion-button>
+
+            <ion-button
+              type="submit"
+              color="primary"
+              [disabled]="packForm.invalid || isSaving">
+              <ion-icon *ngIf="!isSaving" name="save" slot="start"></ion-icon>
+              <ion-spinner *ngIf="isSaving" name="crescent" slot="start"></ion-spinner>
+              {{ isSaving ? "Sauvegarde..." : isEditMode ? "Modifier" : "Creer" }}
+            </ion-button>
+          </div>
+
+        </form>
+      </ion-card-content>
+    </ion-card>
+  </div>
+
+  <!-- Toast -->
+  <ion-toast
+    [isOpen]="!!toastMessage"
+    [message]="toastMessage"
+    [duration]="3000"
+    (didDismiss)="toastMessage = ''">
+  </ion-toast>
+</ion-content>
+

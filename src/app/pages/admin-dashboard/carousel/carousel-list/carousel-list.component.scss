@@ -1,0 +1,55 @@
+:host {
+  display: block;
+}
+
+.image-preview {
+  width: 60px;
+  height: 40px;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid rgba(231, 191, 135, 0.28);
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+.file-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.carousel-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.readonly-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 1.5rem;
+  padding: 0.9rem 1rem;
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.6);
+  border: 1px solid rgba(231, 191, 135, 0.25);
+  color: rgba(248, 250, 252, 0.75);
+
+  ion-chip {
+    --background: transparent;
+    --color: rgba(231, 191, 135, 0.9);
+    --border-color: rgba(231, 191, 135, 0.45);
+  }
+
+  p {
+    margin: 0;
+    font-size: 0.9rem;
+  }
+}
+

@@ -1,0 +1,36 @@
+/* Container du formulaire */
+.form-container {
+  padding: 16px;
+  min-height: 100vh;
+  background: transparent;
+}
+
+/* Header styling */
+ion-header {
+  ion-toolbar {
+    --background: rgba(255, 255, 255, 0.02);
+    --color: #fff;
+    border-bottom: 1px solid rgba(231, 191, 135, 0.2);
+  }
+
+  ion-title {
+    font-weight: 700;
+    color: #e7bf87;
+  }
+
+  ion-back-button {
+    --color: #e7bf87;
+  }
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .form-container {
+    padding: 8px;
+  }
+}
+
+
+
+
+

@@ -1,0 +1,25 @@
+@use 'sass:map';
+@use './variables' as vars;
+@use './mixins' as mixins;
+@use './utilities/spacing';
+@use './utilities/typography';
+@use './utilities/layout';
+
+html,
+body,
+ion-app,
+ion-content {
+  font-family: vars.$font-family-base;
+  color: vars.$color-text;
+  background: vars.$color-background;
+}
+
+ion-card.app-surface {
+  @include mixins.glass-panel();
+}
+
+.app-container {
+  @include mixins.flex-center(column, 2rem);
+  width: 100%;
+  padding: map.get(vars.$app-spacing-scale, lg);
+}

@@ -1,0 +1,113 @@
+:host {
+
+
+  ion-content {
+    --background: #1a1a1a;
+
+    /* États de chargement et d'erreur */
+    .loading-container,
+    .error-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 50vh;
+      text-align: center;
+
+      ion-spinner {
+        --color: #e7bf87;
+        margin-bottom: 16px;
+      }
+
+      p {
+        color: #aaa;
+        font-size: 14px;
+      }
+    }
+
+    .error-state {
+      text-align: center;
+      padding: 20px;
+
+      h2 {
+        color: #e74c3c;
+        margin-bottom: 10px;
+      }
+
+      p {
+        color: #aaa;
+        margin-bottom: 20px;
+      }
+    }
+
+    .form-container {
+      max-width: 800px;
+      margin: 20px auto;
+      padding: 0 16px;
+    }
+
+    .form-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(231, 191, 135, 0.2);
+      border-radius: 12px;
+      box-shadow: 0 0 12px rgba(0, 0, 0, 0.3);
+      overflow: hidden;
+
+      ion-card-content {
+        padding: 20px;
+      }
+    }
+
+    /* Infos vidéo */
+    .video-info {
+      margin-bottom: 16px;
+      h2 {
+        font-size: 18px;
+        color: #e7bf87;
+        margin: 0 0 6px 0;
+        font-weight: 600;
+      }
+      p {
+        margin: 0;
+        font-size: 13px;
+        color: #aaa;
+      }
+    }
+
+    /* Player vidéo */
+    .video-container {
+      margin: 20px 0;
+      video {
+        width: 100%;
+        max-height: 450px;
+        border-radius: 10px;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        background: #000;
+        box-shadow: 0 0 12px rgba(0, 0, 0, 0.5);
+      }
+    }
+
+    /* Actions */
+    .form-actions {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 20px;
+
+      ion-button {
+        font-weight: 600;
+        letter-spacing: 0.5px;
+
+        &.button-outline {
+          --border-color: #aaa;
+          --color: #aaa;
+        }
+
+        &[color="danger"] {
+          --background: #e74c3c;
+          --color: #fff;
+          border-radius: 8px;
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,350 @@
+
+
+/* stats-overview.component.scss */
+.stats-container {
+  padding: 16px;
+  text-align: left;
+  width: 100%;
+}
+
+.loading-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 20px;
+  color: #e7bf87;
+
+  ion-spinner {
+    --color: #e7bf87;
+    margin-bottom: 16px;
+  }
+
+  p {
+    font-family: 'Inter', sans-serif;
+    font-size: 16px;
+    margin: 0;
+  }
+}
+
+.stat-card {
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(231, 191, 135, 0.2);
+  border-radius: 16px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+  transition: all 0.3s ease;
+  height: 100%;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 40px rgba(231, 191, 135, 0.1);
+    border-color: rgba(231, 191, 135, 0.4);
+  }
+
+  ion-card-header {
+    padding: 20px 20px 12px;
+    border-bottom: 1px solid rgba(231, 191, 135, 0.1);
+
+    .stat-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+
+      .stat-icon {
+        font-size: 24px;
+        color: #e7bf87;
+      }
+
+      ion-card-title {
+        color: #ffffff;
+        font-family: 'Playfair Display', serif;
+        font-size: 18px;
+        font-weight: 600;
+        margin: 0;
+      }
+    }
+  }
+
+  ion-card-content {
+    padding: 20px;
+
+    .stat-content {
+      .stat-value {
+        color: #e7bf87;
+        font-family: 'Inter', sans-serif;
+        font-size: 32px;
+        font-weight: 700;
+        margin-bottom: 16px;
+        text-align: center;
+      }
+
+      .stat-details {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+
+        .stat-detail {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          padding: 8px 0;
+          border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+
+          &:last-child {
+            border-bottom: none;
+          }
+
+          .detail-label {
+            color: rgba(255, 255, 255, 0.7);
+            font-family: 'Inter', sans-serif;
+            font-size: 12px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+          }
+
+          .detail-value {
+            color: #ffffff;
+            font-family: 'Inter', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+          }
+        }
+      }
+    }
+  }
+}
+
+/* Card Type Specific Styles */
+.users-card {
+  .stat-icon {
+    color: #4caf50 !important;
+  }
+
+  .stat-value {
+    color: #4caf50 !important;
+  }
+}
+
+.packs-card {
+  .stat-icon {
+    color: #2196f3 !important;
+  }
+
+  .stat-value {
+    color: #2196f3 !important;
+  }
+}
+
+.revenue-card {
+  .stat-icon {
+    color: #ff9800 !important;
+  }
+
+  .stat-value {
+    color: #ff9800 !important;
+  }
+}
+
+.nfts-card {
+  .stat-icon {
+    color: #9c27b0 !important;
+  }
+
+  .stat-value {
+    color: #9c27b0 !important;
+  }
+}
+
+.early-access-card {
+  .stat-icon {
+    color: #ffc107 !important;
+  }
+
+  .stat-value {
+    color: #ffc107 !important;
+  }
+}
+
+.last-updated-card {
+  .stat-icon {
+    color: #607d8b !important;
+  }
+
+  .stat-value {
+    color: #607d8b !important;
+    font-size: 14px !important;
+    line-height: 1.4;
+  }
+}
+
+/* Quick Actions Section */
+.quick-actions {
+  margin-top: 32px;
+  padding: 20px;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(231, 191, 135, 0.1);
+  border-radius: 12px;
+  backdrop-filter: blur(12px);
+
+  .section-title {
+    color: #e7bf87;
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    font-weight: 600;
+    margin: 0 0 16px 0;
+    text-align: center;
+  }
+
+  .actions-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+
+    .action-button {
+      --background: transparent;
+      --border-color: rgba(231, 191, 135, 0.3);
+      --color: #e7bf87;
+      height: 48px;
+      border-radius: 10px;
+      transition: all 0.3s ease;
+
+      &:hover {
+        --background: rgba(231, 191, 135, 0.1);
+        --border-color: rgba(231, 191, 135, 0.5);
+        transform: translateY(-2px);
+      }
+
+      ion-icon {
+        font-size: 18px;
+      }
+    }
+  }
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 80px 20px;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.6);
+
+  ion-icon {
+    color: #e7bf87;
+    margin-bottom: 20px;
+  }
+
+  h3 {
+    color: #ffffff;
+    font-family: 'Playfair Display', serif;
+    font-size: 24px;
+    margin: 0 0 12px;
+  }
+
+  p {
+    font-family: 'Inter', sans-serif;
+    font-size: 16px;
+    margin: 0;
+  }
+}
+
+/* Dark theme overrides */
+ion-refresher-content {
+  --color: #e7bf87;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .stats-container {
+    padding: 12px;
+  }
+
+  .stat-card {
+    ion-card-header {
+      padding: 16px 16px 8px;
+
+      .stat-header {
+        .stat-icon {
+          font-size: 20px;
+        }
+
+        ion-card-title {
+          font-size: 16px;
+        }
+      }
+    }
+
+    ion-card-content {
+      padding: 16px;
+
+      .stat-content {
+        .stat-value {
+          font-size: 24px;
+        }
+      }
+    }
+  }
+
+  .quick-actions {
+    margin-top: 24px;
+    padding: 16px;
+
+    .section-title {
+      font-size: 18px;
+    }
+
+    .actions-grid {
+      grid-template-columns: 1fr;
+      gap: 8px;
+
+      .action-button {
+        height: 44px;
+        font-size: 14px;
+      }
+    }
+  }
+}
+
+/* Animation for cards */
+.stat-card {
+  animation: fadeInUp 0.6s ease-out;
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Staggered animation for grid items */
+ion-col:nth-child(1) .stat-card {
+  animation-delay: 0.1s;
+}
+
+ion-col:nth-child(2) .stat-card {
+  animation-delay: 0.2s;
+}
+
+ion-col:nth-child(3) .stat-card {
+  animation-delay: 0.3s;
+}
+
+ion-col:nth-child(4) .stat-card {
+  animation-delay: 0.4s;
+}
+
+ion-col:nth-child(5) .stat-card {
+  animation-delay: 0.5s;
+}
+
+ion-col:nth-child(6) .stat-card {
+  animation-delay: 0.6s;
+}

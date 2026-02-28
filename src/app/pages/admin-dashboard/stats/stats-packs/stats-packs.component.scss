@@ -1,0 +1,577 @@
+
+
+/* Stats container */
+.stats-container {
+  padding: 16px;
+  text-align: left;
+  width: 100%;
+  max-width: 100%;
+}
+
+/* Loading container styling */
+.loading-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 200px;
+  text-align: center;
+  color: #fff;
+
+  ion-spinner {
+    margin-bottom: 16px;
+    --color: #e7bf87;
+  }
+
+  p {
+    font-size: 14px;
+    color: rgba(255, 255, 255, 0.6);
+    margin: 0;
+  }
+}
+
+/* Summary grid */
+.summary-grid {
+  margin-bottom: 24px;
+}
+
+.summary-card {
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(231, 191, 135, 0.2);
+  border-radius: 12px;
+  backdrop-filter: blur(12px);
+  transition: all 0.3s ease;
+  height: 100%;
+
+  &:hover {
+    transform: translateY(-2px);
+    border-color: rgba(231, 191, 135, 0.4);
+  }
+
+  .summary-content {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 8px 0;
+
+    .summary-icon {
+      font-size: 32px;
+      color: #e7bf87;
+      flex-shrink: 0;
+    }
+
+    .summary-details {
+      flex: 1;
+
+      .summary-value {
+        font-size: 24px;
+        font-weight: 700;
+        color: #e7bf87;
+        margin-bottom: 4px;
+      }
+
+      .summary-label {
+        font-size: 12px;
+        color: rgba(255, 255, 255, 0.6);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+    }
+  }
+
+  &.total-packs .summary-icon {
+    color: #4caf50;
+  }
+
+  &.total-sold .summary-icon {
+    color: #2196f3;
+  }
+
+  &.total-revenue .summary-icon {
+    color: #ff9800;
+  }
+
+  &.avg-price .summary-icon {
+    color: #9c27b0;
+  }
+}
+
+/* Search bar styling */
+.search-filter-container {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+  justify-content: flex-start !important;
+  text-align: left;
+  width: 100%;
+}
+
+.input-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  max-width: 800px;
+  justify-content: flex-start;
+  margin-left: 0;
+  margin-right: auto;
+}
+
+.input-group .form-control {
+  flex: 1;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(231, 191, 135, 0.2);
+  border-radius: 10px;
+  padding: 10px 12px;
+  color: #fff;
+  min-width: 200px;
+}
+
+.input-group .form-control::placeholder {
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.filter-select {
+  max-width: 200px;
+  min-width: 150px;
+  flex-shrink: 0;
+}
+
+.input-group .btn.btn-primary {
+  --background: linear-gradient(135deg, #e7bf87 0%, #cd7f32 100%);
+  --color: #1a1a1a;
+  color: #1a1a1a;
+  background: linear-gradient(135deg, #e7bf87 0%, #cd7f32 100%);
+  border: none;
+  padding: 10px 14px;
+  border-radius: 10px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+
+  ion-icon {
+    font-size: 16px;
+  }
+}
+
+/* Table styling */
+.table-wrapper {
+  overflow-x: auto;
+  margin-top: 16px;
+  border-radius: 12px;
+  border: 1px solid rgba(231, 191, 135, 0.2);
+  background: rgba(255, 255, 255, 0.02);
+  backdrop-filter: blur(12px);
+}
+
+.packs-table {
+  width: 100%;
+  border-collapse: collapse;
+  color: #fff;
+
+  thead tr {
+    background: rgba(231, 191, 135, 0.1);
+    border-bottom: 2px solid rgba(231, 191, 135, 0.3);
+  }
+
+  th {
+    padding: 12px;
+    text-align: left;
+    font-weight: 600;
+    color: #e7bf87;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    position: relative;
+
+    .sort-button {
+      --color: #e7bf87;
+      --background: transparent;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin: 0;
+      padding: 0;
+      height: auto;
+      width: 100%;
+      justify-content: flex-start;
+
+      ion-icon {
+        font-size: 14px;
+        margin-left: 8px;
+      }
+    }
+  }
+
+  tbody tr {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    transition: background-color 0.2s ease;
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.02);
+    }
+  }
+
+  td {
+    padding: 12px;
+    vertical-align: middle;
+    font-size: 14px;
+    color: #fff;
+  }
+
+  .pack-name-cell {
+    .pack-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+
+      .pack-icon {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        background: rgba(231, 191, 135, 0.1);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        ion-icon {
+          font-size: 18px;
+          color: #e7bf87;
+        }
+      }
+
+      .pack-details {
+        .pack-name {
+          font-weight: 600;
+          color: #e7bf87;
+          margin-bottom: 2px;
+        }
+
+        .pack-id {
+          font-size: 12px;
+          color: rgba(255, 255, 255, 0.6);
+        }
+      }
+    }
+  }
+
+  .number-cell {
+    text-align: right;
+
+    .stat-value {
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+
+    .stat-change {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.6);
+
+      &.positive {
+        color: #4caf50;
+      }
+
+      &.negative {
+        color: #f44336;
+      }
+    }
+
+    .conversion-bar {
+      width: 60px;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 2px;
+      margin-top: 4px;
+      overflow: hidden;
+
+      .conversion-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #e7bf87, #cd7f32);
+        border-radius: 2px;
+        transition: width 0.3s ease;
+      }
+    }
+  }
+
+  .actions {
+    text-align: right;
+    white-space: nowrap;
+
+    ion-button {
+      margin: 0 2px;
+    }
+  }
+}
+
+/* Pack type colors */
+ion-chip {
+  &[color="primary"] {
+    --background: rgba(33, 150, 243, 0.2);
+    --color: #2196f3;
+  }
+
+  &[color="warning"] {
+    --background: rgba(255, 152, 0, 0.2);
+    --color: #ff9800;
+  }
+
+  &[color="success"] {
+    --background: rgba(76, 175, 80, 0.2);
+    --color: #4caf50;
+  }
+}
+
+/* Insights section */
+.insights-section {
+  margin-top: 32px;
+  margin-bottom: 24px;
+
+  .section-title {
+    color: #e7bf87;
+    font-size: 20px;
+    font-weight: 600;
+    margin: 0 0 16px 0;
+    text-align: center;
+  }
+
+  .insight-card {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(231, 191, 135, 0.1);
+    border-radius: 12px;
+    backdrop-filter: blur(12px);
+    height: 100%;
+
+    .insight-content {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 8px 0;
+
+      .insight-icon {
+        font-size: 28px;
+        flex-shrink: 0;
+      }
+
+      .insight-details {
+        flex: 1;
+
+        .insight-label {
+          font-size: 12px;
+          color: rgba(255, 255, 255, 0.6);
+          text-transform: uppercase;
+          letter-spacing: 0.5px;
+          margin-bottom: 4px;
+        }
+
+        .insight-value {
+          font-size: 16px;
+          font-weight: 600;
+          color: #e7bf87;
+          margin-bottom: 2px;
+        }
+
+        .insight-metric {
+          font-size: 12px;
+          color: rgba(255, 255, 255, 0.7);
+        }
+      }
+    }
+
+    &.best-performer .insight-icon {
+      color: #ffc107;
+    }
+
+    &.highest-revenue .insight-icon {
+      color: #4caf50;
+    }
+
+    &.best-conversion .insight-icon {
+      color: #2196f3;
+    }
+  }
+}
+
+/* Quick Actions Section */
+.quick-actions {
+  margin-top: 32px;
+  padding: 20px;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(231, 191, 135, 0.1);
+  border-radius: 12px;
+  backdrop-filter: blur(12px);
+
+  .section-title {
+    color: #e7bf87;
+    font-size: 20px;
+    font-weight: 600;
+    margin: 0 0 16px 0;
+    text-align: center;
+  }
+
+  .actions-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+
+    .action-button {
+      --background: transparent;
+      --border-color: rgba(231, 191, 135, 0.3);
+      --color: #e7bf87;
+      height: 48px;
+      border-radius: 10px;
+      transition: all 0.3s ease;
+
+      &:hover {
+        --background: rgba(231, 191, 135, 0.1);
+        --border-color: rgba(231, 191, 135, 0.5);
+        transform: translateY(-2px);
+      }
+
+      ion-icon {
+        font-size: 18px;
+      }
+    }
+  }
+}
+
+/* Empty State styling */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 300px;
+  text-align: center;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(231, 191, 135, 0.1);
+  border-radius: 12px;
+  backdrop-filter: blur(12px);
+  margin-top: 20px;
+
+  ion-icon {
+    font-size: 48px;
+    margin-bottom: 12px;
+    color: #e7bf87;
+  }
+
+  h3 {
+    margin: 0;
+    font-size: 18px;
+    color: #e7bf87;
+    margin-bottom: 8px;
+  }
+
+  p {
+    margin: 0;
+    font-size: 14px;
+    color: rgba(255, 255, 255, 0.6);
+  }
+}
+
+/* Dark theme overrides */
+ion-refresher-content {
+  --color: #e7bf87;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+  .stats-container {
+    padding: 12px;
+  }
+
+  .search-filter-container {
+    flex-direction: column;
+    gap: 12px;
+    align-items: flex-start;
+  }
+
+  .input-group {
+    width: 100%;
+    max-width: 100%;
+    flex-direction: column;
+    gap: 8px;
+
+    .form-control {
+      min-width: auto;
+    }
+
+    .btn.btn-primary {
+      width: 100%;
+      justify-content: center;
+    }
+  }
+
+  .packs-table {
+    font-size: 12px;
+
+    th, td {
+      padding: 8px;
+    }
+
+    .pack-name-cell .pack-info {
+      gap: 8px;
+
+      .pack-icon {
+        width: 24px;
+        height: 24px;
+
+        ion-icon {
+          font-size: 14px;
+        }
+      }
+
+      .pack-details .pack-name {
+        font-size: 13px;
+      }
+    }
+
+    .actions {
+      ion-button {
+        font-size: 11px;
+        
+        .button-inner {
+          padding: 4px 8px;
+        }
+      }
+    }
+  }
+
+  .quick-actions .actions-grid {
+    grid-template-columns: 1fr;
+    gap: 8px;
+
+    .action-button {
+      width: 100%;
+    }
+  }
+
+  .insights-section .insight-card .insight-content {
+    gap: 12px;
+
+    .insight-icon {
+      font-size: 24px;
+    }
+
+    .insight-details .insight-value {
+      font-size: 14px;
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  .packs-table {
+    .actions {
+      ion-button {
+        margin: 1px;
+        
+        span {
+          display: none; // Hide button text on very small screens
+        }
+      }
+    }
+  }
+}

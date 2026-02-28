@@ -1,0 +1,296 @@
+<ion-header>
+  <ion-toolbar class="modern-toolbar">
+    <ion-buttons slot="start">
+      <ion-back-button (click)="goBack()"></ion-back-button>
+    </ion-buttons>
+
+    <ion-title class="modern-title">{{ pack?.name || 'Contenus du pack' }}</ion-title>
+
+    <ion-buttons slot="end">
+      <ion-button fill="clear" (click)="refreshPackData()" [disabled]="isLoading">
+        <ion-icon name="refresh-outline" *ngIf="!isLoading"></ion-icon>
+        <ion-spinner name="crescent" size="small" *ngIf="isLoading"></ion-spinner>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <ion-refresher slot="fixed" (ionRefresh)="refresh($event)">
+    <ion-refresher-content
+      pullingIcon="arrow-down-outline"
+      refreshingSpinner="crescent"
+      pullingText="Tirer pour rafraichir"
+      refreshingText="Mise a jour..."
+    ></ion-refresher-content>
+  </ion-refresher>
+
+  <section *ngIf="pack" class="pack-info-header">
+    <img [src]="pack.image_url" alt="pack" class="pack-image" />
+    <div class="pack-meta">
+      <h2>{{ pack.name }}</h2>
+      <p>{{ pack.description || 'Aucune description disponible' }}</p>
+      <div class="pack-badges">
+        <ion-chip [color]="getItemTypeColor(pack.type)">{{ pack.type }}</ion-chip>
+        <ion-badge [color]="pack.is_active ? 'success' : 'warning'">
+          {{ pack.is_active ? 'Actif' : 'Inactif' }}
+        </ion-badge>
+        <ion-chip color="black" fill="outline">
+          {{ formatPrice(pack.price_usd.toString()) }}
+        </ion-chip>
+      </div>
+    </div>
+  </section>
+
+
+  <section class="form-container" *ngIf="canManagePackContents; else readonlyBanner">
+    <div class="form-card neumorph">
+      <h3>{{ formMode === 'create' ? 'Ajouter' : 'Modifier' }} un contenu de pack</h3>
+
+      <form [formGroup]="contentForm" (ngSubmit)="saveContent()">
+        <div class="form-row same-line">
+          <div class="form-group">
+            <label>Type *</label>
+            <select class="form-control" formControlName="item_type">
+              <option
+                *ngFor="let option of itemTypeOptions"
+                [ngValue]="option.value"
+              >
+                {{ option.label }}
+              </option>
+            </select>
+          </div>
+
+          <div
+            class="form-group"
+            *ngIf="contentForm.get('item_type')?.value === 'slot'; else manualRef"
+          >
+            <label>Slot *</label>
+            <select class="form-control" formControlName="item_ref">
+              <option [ngValue]="null" disabled>-- Selectionner un slot --</option>
+              <option *ngFor="let slot of slots" [ngValue]="slot.id">
+                #{{ slot.id }} - {{ slot.name }} (N{{ slot.level }})
+              </option>
+            </select>
+          </div>
+
+          <ng-template #manualRef>
+            <div class="form-group">
+              <label>{{ getItemRefLabel() }}</label>
+              <input
+                type="number"
+                class="form-control"
+                formControlName="item_ref"
+                min="1"
+                [attr.placeholder]="getItemRefPlaceholder()"
+              />
+            </div>
+          </ng-template>
+
+          <div class="form-group">
+            <label>Quantite *</label>
+            <input
+              type="number"
+              formControlName="quantity"
+              class="form-control"
+              min="1"
+              max="2"
+            />
+            <small class="hint">(min: 1 | max: 2)</small>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn btn-secondary" (click)="toggleAddForm()">
+            Annuler
+          </button>
+          <span class="action-sep">|</span>
+          <button
+            type="submit"
+            class="btn btn-primary"
+            [disabled]="contentForm.invalid || isSaving"
+          >
+            <ion-spinner *ngIf="isSaving" name="crescent" size="small"></ion-spinner>
+            {{ formMode === 'create' ? 'Ajouter' : 'Modifier' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <ng-template #readonlyBanner>
+    <section class="readonly-info">
+      <ion-chip color="medium" outline="true">Lecture seule</ion-chip>
+      <p>Vous pouvez consulter les contenus du pack mais pas les modifier.</p>
+    </section>
+  </ng-template>
+
+  <section *ngIf="isLoading" class="loading-container">
+    <ion-spinner name="crescent"></ion-spinner>
+    <p>Chargement des contenus...</p>
+  </section>
+
+  <section *ngIf="error && !isLoading" class="error-container">
+    <ion-icon name="alert-circle-outline" color="danger" size="large"></ion-icon>
+    <h3>{{ error }}</h3>
+    <button class="btn btn-primary" (click)="retryLoad()">
+      <ion-icon name="reload-outline"></ion-icon>
+      Reessayer
+    </button>
+  </section>
+
+  <section *ngIf="!isLoading && !error" class="table-wrapper">
+    <div class="table-header">
+      <h4>Contenus ({{ filteredContents.length }})</h4>
+    </div>
+
+    
+  <section class="toolbar-controls">
+    <ion-searchbar
+      [formControl]="searchControl"
+      placeholder="Rechercher par type ou reference"
+      showClearButton="focus"
+    ></ion-searchbar>
+
+    <div class="filter-chips">
+      <ion-chip
+        outline="true"
+        [class.active]="filterType === 'all'"
+        (click)="setFilterType('all')"
+      >
+        <ion-icon name="remove-outline"></ion-icon>
+        <span>Tous</span>
+      </ion-chip>
+      <ion-chip
+        outline="true"
+        [class.active]="filterType === 'slot'"
+        (click)="setFilterType('slot')"
+        color="tertiary"
+      >
+        <span>Slots</span>
+      </ion-chip>
+      <ion-chip
+        outline="true"
+        [class.active]="filterType === 'nft'"
+        (click)="setFilterType('nft')"
+        color="primary"
+      >
+        <span>NFTs</span>
+      </ion-chip>
+      <ion-chip
+        outline="true"
+        [class.active]="filterType === 'boost'"
+        (click)="setFilterType('boost')"
+        color="warning"
+      >
+        <span>Boosts</span>
+      </ion-chip>
+    </div>
+  </section>
+
+    <table class="packs-table" *ngIf="filteredContents.length > 0; else emptyState">
+      <thead>
+        <tr>
+          <th (click)="onSort('item_type')">
+            Type
+            <ion-icon [name]="getSortIcon('item_type')"></ion-icon>
+          </th>
+          <th (click)="onSort('item_ref')">
+            Ref
+            <ion-icon [name]="getSortIcon('item_ref')"></ion-icon>
+          </th>
+          <th (click)="onSort('quantity')">
+            Quantite
+            <ion-icon [name]="getSortIcon('quantity')"></ion-icon>
+          </th>
+          <th *ngIf="canManagePackContents">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let content of pagedContents; trackBy: trackByContentId">
+          <td>
+            <ion-chip [color]="getItemTypeColor(content.item_type)">
+              {{ content.item_type }}
+            </ion-chip>
+          </td>
+          <td>#{{ content.item_ref }}</td>
+          <td>
+            <ion-badge [color]="getQuantityColor(content.quantity)">
+              {{ content.quantity }}
+            </ion-badge>
+          </td>
+          <td class="actions" *ngIf="canManagePackContents">
+            <ion-button size="small" fill="clear" color="primary" (click)="editContent(content)">
+              <ion-icon name="create-outline" slot="start"></ion-icon>
+              Modifier
+            </ion-button>
+            <ion-button size="small" fill="clear" color="danger" (click)="confirmDelete(content)">
+              <ion-icon name="trash-outline" slot="start"></ion-icon>
+              Supprimer
+            </ion-button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <ng-template #emptyState>
+      <div class="empty-state">
+        <ion-icon name="cube-outline" size="large" color="medium"></ion-icon>
+        <h3>Aucun contenu</h3>
+        <p>Ce pack ne contient pas encore de contenu.</p>
+      </div>
+    </ng-template>
+
+    <div class="pagination" *ngIf="totalPages > 1">
+      <button
+        class="page-btn"
+        [disabled]="currentPage === 1"
+        (click)="goToPage(currentPage - 1)"
+      >
+        Precedent
+      </button>
+      <button
+        class="page-btn"
+        *ngFor="let page of getPages()"
+        [class.active]="page === currentPage"
+        (click)="goToPage(page)"
+      >
+        {{ page }}
+      </button>
+      <button
+        class="page-btn"
+        [disabled]="currentPage === totalPages"
+        (click)="goToPage(currentPage + 1)"
+      >
+        Suivant
+      </button>
+    </div>
+  </section>
+
+  <div
+    *ngIf="showConfirmAlert"
+    class="custom-alert-backdrop"
+    (click)="onConfirmAlertCancel()"
+  >
+    <div class="custom-alert" (click)="$event.stopPropagation()">
+      <div class="alert-header">
+        <h2>Confirmation</h2>
+      </div>
+      <div class="alert-message">
+        <p>{{ confirmMessage }}</p>
+      </div>
+      <div class="alert-buttons">
+        <button class="btn btn-secondary" (click)="onConfirmAlertCancel()">Annuler</button>
+        <button class="btn btn-danger" (click)="onConfirmAlertConfirm()">Confirmer</button>
+      </div>
+    </div>
+  </div>
+
+  <ion-toast
+    [isOpen]="!!toastMessage"
+    [message]="toastMessage"
+    [duration]="3000"
+    position="bottom"
+    (didDismiss)="onToastDismiss()"
+  ></ion-toast>
+</ion-content>

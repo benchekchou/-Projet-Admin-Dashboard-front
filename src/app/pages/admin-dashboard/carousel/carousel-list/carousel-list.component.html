@@ -1,0 +1,106 @@
+﻿<ion-content>
+  <ion-refresher slot="fixed" (ionRefresh)="refresh($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <section class="table-shell">
+    <header class="table-toolbar">
+      <div class="table-search">
+        <ion-icon name="search" aria-hidden="true"></ion-icon>
+        <input
+          type="text"
+          placeholder="Rechercher par nom..."
+          [(ngModel)]="searchTerm"
+          (input)="searchItems()"
+        />
+        <button
+          type="button"
+          class="search-trigger"
+          (click)="searchItems()"
+          aria-label="Lancer la recherche"
+        >
+          Rechercher
+        </button>
+      </div>
+
+      <ion-button class="table-action-primary" color="warning" (click)="addNewSlide()" *ngIf="canManageMedia">
+        <ion-icon name="add" slot="start"></ion-icon>
+        Ajouter
+      </ion-button>
+    </header>
+
+    <div class="readonly-banner" *ngIf="!canManageMedia">
+      <ion-chip color="medium" outline="true">Lecture seule</ion-chip>
+      <p>Vous pouvez parcourir le carousel, mais seuls les roles autorises peuvent le modifier.</p>
+    </div>
+
+    <div class="table-card">
+      <table class="app-table">
+        <thead>
+          <tr>
+            <th scope="col" class="is-center">Ordre</th>
+            <th scope="col" class="is-center">Apercu</th>
+            <th scope="col">Nom</th>
+            <th scope="col" class="is-center">Statut</th>
+            <th scope="col" class="is-right" *ngIf="canManageMedia">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let item of filteredItems">
+            <td class="is-center">
+              <ion-chip color="primary" class="type-chip">{{ item.order }}</ion-chip>
+            </td>
+            <td class="is-center">
+              <div class="image-preview">
+                <img [src]="item.imagePath" [alt]="item.alt" />
+              </div>
+            </td>
+            <td>
+              <div class="file-info name-desc">
+                <span class="name">{{ item.name }}</span>
+                <span class="desc">{{ item.fileName }}<ng-container *ngIf="item.fileSize && item.fileSize !== 'N/A'"> &middot; {{ item.fileSize }}</ng-container></span>
+              </div>
+            </td>
+            <td class="is-center">
+              <ion-badge [color]="getStatusBadgeColor(item.isActive)" class="status-badge">
+                {{ getStatusBadgeText(item.isActive) }}
+              </ion-badge>
+            </td>
+            <td class="table-actions is-right" *ngIf="canManageMedia">
+              <ion-button size="small" fill="outline" color="warning" (click)="editSlide(item)" class="table-action-button">
+                <ion-icon name="create" slot="start"></ion-icon>
+                Modifier
+              </ion-button>
+              <ion-button size="small" fill="outline" color="primary" (click)="moveUp(item, filteredItems)" class="table-action-button">
+                <ion-icon name="arrow-up"></ion-icon>
+              </ion-button>
+              <ion-button size="small" fill="outline" color="primary" (click)="moveDown(item, filteredItems)" class="table-action-button">
+                <ion-icon name="arrow-down"></ion-icon>
+              </ion-button>
+              <ion-button size="small" fill="outline" color="danger" (click)="deleteSlide(item)" class="table-action-button">
+                <ion-icon name="trash"></ion-icon>
+              </ion-button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="carousel-actions" *ngIf="carouselItems.length && canManageMedia">
+      <ion-badge color="primary" class="status-badge">
+        {{ carouselItems.length }} elements au total
+      </ion-badge>
+      <ion-button fill="outline" color="medium" (click)="reorganizeSlides()">
+        <ion-icon name="refresh" slot="start"></ion-icon>
+        Reorganiser
+      </ion-button>
+    </div>
+
+    <div class="table-empty" *ngIf="filteredItems.length === 0">
+      <ion-icon name="images-outline" size="large"></ion-icon>
+      <h3>Aucune image trouvee</h3>
+      <p *ngIf="searchTerm">Aucune image ne correspond a votre recherche "{{ searchTerm }}"</p>
+      <p *ngIf="!searchTerm">Commencez par ajouter des images pour votre carrousel</p>
+    </div>
+  </section>
+</ion-content>

@@ -1,0 +1,81 @@
+﻿:host {
+  display: block;
+}
+
+.avatar-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: rgba(231, 191, 135, 0.12);
+  color: #e7bf87;
+  font-size: 1.4rem;
+  box-shadow: 0 12px 20px rgba(8, 15, 35, 0.32);
+}
+
+.role-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.role-select {
+  min-width: 160px;
+  --padding-start: 12px;
+  --padding-end: 12px;
+  --padding-top: 6px;
+  --padding-bottom: 6px;
+  --border-radius: 12px;
+  --border-color: rgba(231, 191, 135, 0.3);
+  --background: rgba(231, 191, 135, 0.12);
+  --color: #f8fafc;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-transform: capitalize;
+}
+
+.role-select[disabled] {
+  opacity: 0.6;
+}
+
+.role-spinner {
+  --color: #e7bf87;
+  width: 18px;
+  height: 18px;
+}
+
+.role-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 120px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(231, 191, 135, 0.12);
+  color: #f8fafc;
+  font-weight: 600;
+  text-transform: capitalize;
+  letter-spacing: 0.01em;
+}
+
+.no-actions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-height: 32px;
+  padding: 0 0.5rem;
+  color: rgba(226, 232, 240, 0.65);
+  font-size: 0.85rem;
+  font-style: italic;
+}
+
+.table-loading p {
+  margin: 0;
+  color: rgba(226, 232, 240, 0.72);
+}
+
+.table-empty p {
+  color: rgba(226, 232, 240, 0.7);
+}

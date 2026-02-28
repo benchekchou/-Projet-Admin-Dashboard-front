@@ -1,0 +1,11 @@
+@use '../../theme/variables' as vars;
+@use '../../theme/mixins' as mixins;
+
+@mixin glass-card($padding: 1.5rem) {
+  @include mixins.glass-panel();
+  padding: $padding;
+}
+
+.app-card {
+  @include glass-card();
+}

@@ -1,0 +1,166 @@
+﻿<ion-content>
+  <ion-refresher slot="fixed" (ionRefresh)="refresh($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <section class="table-shell">
+    <header class="table-toolbar">
+      <div class="table-search">
+        <ion-icon name="search-outline" aria-hidden="true"></ion-icon>
+        <input
+          #searchInput
+          type="search"
+          placeholder="Rechercher un administrateur..."
+          (keyup.enter)="search(searchInput.value)"
+          (input)="onSearchChange($event)"
+        />
+        <button
+          type="button"
+          class="search-trigger"
+          (click)="search(searchInput.value)"
+          aria-label="Lancer la recherche"
+        >
+          Rechercher
+        </button>
+      </div>
+
+      <ion-button
+        class="table-action-primary"
+        color="warning"
+        (click)="goToCreateUser()"
+        *ngIf="canCreateAdmin"
+      >
+        <ion-icon name="add" slot="start" ></ion-icon>
+        Nouvel administrateur
+      </ion-button>
+    </header>
+
+    <div *ngIf="isLoading" class="table-loading">
+      <ion-spinner name="crescent"></ion-spinner>
+      <p>Chargement des administrateurs...</p>
+    </div>
+
+    <ng-container *ngIf="!isLoading">
+      <div class="table-card">
+        <table class="app-table users-table">
+          <thead>
+            <tr>
+              <th scope="col" (click)="onSort('username')" class="sortable">
+                <span>Nom</span>
+                <ion-icon [name]="getSortIcon('username')" aria-hidden="true"></ion-icon>
+              </th>
+              <th scope="col" (click)="onSort('email')" class="sortable">
+                <span>Email</span>
+                <ion-icon [name]="getSortIcon('email')" aria-hidden="true"></ion-icon>
+              </th>
+              <th scope="col">R&ocirc;le</th>
+              <th scope="col" class="is-center">Statut</th>
+              <th scope="col" class="is-right" *ngIf="hasActionColumn">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let admin of pagedAdmins">
+              <td>
+                <div class="name-cell">
+                  <ion-icon class="avatar-icon" name="person-outline" aria-hidden="true"></ion-icon>
+                  <div class="name-desc">
+                    <span class="name">{{ admin.username || '-' }}</span>
+                    <span class="desc">ID : {{ admin.id }}</span>
+                  </div>
+                </div>
+              </td>
+              <td>{{ admin.email || '-' }}</td>
+              <td>
+                <div class="role-cell">
+                  <ng-container *ngIf="!readonlyMode; else readonlyRole">
+                    <ion-select
+                      interface="popover"
+                      [value]="admin.role"
+                      (ionChange)="onRoleChange($event, admin)"
+                      class="role-select"
+                      [disabled]="roleIsUpdating(admin.id)"
+                    >
+                      <ion-select-option *ngFor="let role of roles" [value]="role">
+                        {{ formatRoleLabel(role) }}
+                      </ion-select-option>
+                    </ion-select>
+                  </ng-container>
+                  <ion-spinner
+                    *ngIf="roleIsUpdating(admin.id)"
+                    name="dots"
+                    class="role-spinner"
+                  ></ion-spinner>
+                  <ng-template #readonlyRole>
+                    <span class="role-pill">{{ formatRoleLabel(admin.role) }}</span>
+                  </ng-template>
+                </div>
+              </td>
+              <td class="is-center">
+                <ion-badge [color]="admin.isActive ? 'success' : 'warning'" class="status-badge" mode="md">
+                  {{ admin.isActive ? 'Actif' : 'Bloque' }}
+                </ion-badge>
+              </td>
+              <td class="table-actions is-right" *ngIf="hasActionColumn">
+                <ion-button
+                  size="small"
+                  fill="outline"
+                  [color]="admin.isActive ? 'warning' : 'success'"
+                  (click)="toggleAdminStatus(admin)"
+                  class="table-action-button"
+                  *ngIf="canManageAdminAccounts"
+                >
+                  <ion-icon [name]="admin.isActive ? 'power' : 'power-outline'" slot="start"></ion-icon>
+                  {{ admin.isActive ? 'Bloquer' : 'Activer' }}
+                </ion-button>
+                <ion-button
+                  size="small"
+                  fill="outline"
+                  color="medium"
+                  (click)="openLogs(admin)"
+                  class="table-action-button"
+                  *ngIf="canViewLogs"
+                >
+                  <ion-icon name="list-outline" slot="start"></ion-icon>
+                  Voir logs
+                </ion-button>
+                <span class="no-actions" *ngIf="!canManageAdminAccounts && !canViewLogs">
+                  Aucune action disponible
+                </span>
+              </td>
+            </tr>
+            <tr *ngIf="pagedAdmins.length === 0">
+              <td colspan="5">
+                <div class="table-empty">
+                  <ion-icon name="person-outline" aria-hidden="true"></ion-icon>
+                  <h3>Aucun administrateur trouv&eacute;</h3>
+                  <p>Aucun utilisateur administrateur ne correspond &agrave; votre recherche.</p>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <nav class="table-pagination" aria-label="Pagination administrateurs">
+        <div class="page-controls">
+          <ion-button size="small" fill="outline" (click)="goToPage(1)" [disabled]="currentPage === 1">&laquo;</ion-button>
+          <ion-button size="small" fill="outline" (click)="goToPage(currentPage - 1)" [disabled]="currentPage === 1">&lsaquo;</ion-button>
+          <ng-container *ngFor="let p of getPages()">
+            <ion-button size="small" [fill]="p === currentPage ? 'solid' : 'outline'" (click)="goToPage(p)">
+              {{ p }}
+            </ion-button>
+          </ng-container>
+          <ion-button size="small" fill="outline" (click)="goToPage(currentPage + 1)" [disabled]="currentPage === totalPages">&rsaquo;</ion-button>
+          <ion-button size="small" fill="outline" (click)="goToPage(totalPages)" [disabled]="currentPage === totalPages">&raquo;</ion-button>
+        </div>
+      </nav>
+    </ng-container>
+
+    <ion-toast
+      [isOpen]="!!toastMessage"
+      [message]="toastMessage"
+      [duration]="2000"
+      (didDismiss)="toastMessage = ''"
+    ></ion-toast>
+  </section>
+</ion-content>

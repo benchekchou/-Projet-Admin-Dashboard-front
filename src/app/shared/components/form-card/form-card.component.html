@@ -1,0 +1,94 @@
+<ion-card class="form-card" [class.compact]="compact">
+  <ion-card-header *ngIf="title || subtitle">
+    <ion-card-title class="form-title">{{ title }}</ion-card-title>
+    <p *ngIf="subtitle" class="form-subtitle">{{ subtitle }}</p>
+  </ion-card-header>
+
+  <ion-card-content>
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+      <!-- Dynamic Form Fields -->
+      <div class="form-fields">
+        <ng-container *ngFor="let field of fields">
+          <!-- Text Input -->
+          <ion-item
+            *ngIf="field.type === 'text' || field.type === 'email' || field.type === 'password' || field.type === 'number'"
+            class="form-item"
+            [class.ion-invalid]="getFieldError(field.key)">
+            <ion-label position="stacked" color="primary">{{ field.label }}<span *ngIf="field.required"> *</span></ion-label>
+            <ion-input
+              [formControlName]="field.key"
+              [type]="field.type"
+              [placeholder]="field.placeholder || ''"
+              [class.ion-invalid]="getFieldError(field.key)">
+            </ion-input>
+          </ion-item>
+
+          <!-- Select Input -->
+          <ion-item
+            *ngIf="field.type === 'select'"
+            class="form-item"
+            [class.ion-invalid]="getFieldError(field.key)">
+            <ion-label position="stacked" color="primary">{{ field.label }}<span *ngIf="field.required"> *</span></ion-label>
+            <ion-select
+              [formControlName]="field.key"
+              interface="popover"
+              [placeholder]="field.placeholder || 'Choisir...'">
+              <ion-select-option
+                *ngFor="let option of field.options"
+                [value]="option.value">
+                {{ option.label }}
+              </ion-select-option>
+            </ion-select>
+          </ion-item>
+
+          <!-- Textarea Input -->
+          <ion-item
+            *ngIf="field.type === 'textarea'"
+            class="form-item"
+            [class.ion-invalid]="getFieldError(field.key)">
+            <ion-label position="stacked" color="primary">{{ field.label }}<span *ngIf="field.required"> *</span></ion-label>
+            <ion-textarea
+              [formControlName]="field.key"
+              [placeholder]="field.placeholder || ''"
+              rows="4">
+            </ion-textarea>
+          </ion-item>
+
+          <!-- Date Input -->
+          <ion-item
+            *ngIf="field.type === 'date'"
+            class="form-item"
+            [class.ion-invalid]="getFieldError(field.key)">
+            <ion-label position="stacked" color="primary">{{ field.label }}<span *ngIf="field.required"> *</span></ion-label>
+            <ion-datetime
+              [formControlName]="field.key"
+              presentation="date">
+            </ion-datetime>
+          </ion-item>
+
+          <!-- Validation Error -->
+          <div
+            *ngIf="showValidationErrors && getFieldError(field.key)"
+            class="error-message">
+            {{ getFieldError(field.key) }}
+          </div>
+        </ng-container>
+      </div>
+
+      <!-- Form Actions -->
+      <div class="form-actions">
+        <ion-button
+          *ngFor="let action of actions"
+          [type]="action.type === 'submit' ? 'submit' : 'button'"
+          [color]="action.color || 'primary'"
+          [fill]="action.fill || 'solid'"
+          [disabled]="loading || (action.type === 'submit' && form.invalid)"
+          (click)="action.type === 'button' ? onAction(action.key) : null">
+          <ion-spinner *ngIf="loading && action.type === 'submit'" name="crescent" slot="start"></ion-spinner>
+          <ion-icon *ngIf="action.icon && !loading" [name]="action.icon" slot="start"></ion-icon>
+          {{ action.label }}
+        </ion-button>
+      </div>
+    </form>
+  </ion-card-content>
+</ion-card>

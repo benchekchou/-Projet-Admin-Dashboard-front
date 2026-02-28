@@ -1,0 +1,168 @@
+<ion-content>
+  <ion-refresher slot="fixed" (ionRefresh)="onRefresh()" *ngIf="showRefresh">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <div class="data-table-container">
+    <!-- Search Bar -->
+    <div class="search-container" *ngIf="showSearch">
+      <div class="input-group">
+        <input
+          #searchInput
+          type="search"
+          class="form-control"
+          [placeholder]="searchPlaceholder"
+          (input)="onSearchChange($event)"
+        />
+        <button type="button" class="btn btn-primary" (click)="search.emit(searchInput.value)">
+          <ion-icon name="search-outline"></ion-icon>
+        </button>
+      </div>
+    </div>
+
+    <!-- Loading State -->
+    <div *ngIf="loading" class="loading-container">
+      <ion-spinner name="crescent"></ion-spinner>
+      <p>Chargement...</p>
+    </div>
+
+    <!-- Data Table -->
+    <div *ngIf="!loading" class="table-wrapper">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th
+              *ngFor="let column of columns"
+              [class.sortable]="column.sortable"
+              [style.width]="column.width"
+              [style.text-align]="column.align || 'left'"
+              (click)="column.sortable ? onSort(column.key) : null">
+              {{ column.label }}
+              <ion-icon
+                *ngIf="column.sortable"
+                [name]="getSortIcon(column.key)"
+                class="sort-icon">
+              </ion-icon>
+            </th>
+            <th *ngIf="actions.length > 0" class="actions-header">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- Custom Row Template -->
+          <ng-content *ngIf="customRowTemplate" select="[slot=row]"></ng-content>
+
+          <!-- Default Row Template -->
+          <ng-container *ngIf="!customRowTemplate">
+            <tr *ngFor="let item of pagedData; trackBy: trackByFn; let i = index">
+            <td
+              *ngFor="let column of columns"
+              [style.text-align]="column.align || 'left'">
+
+              <!-- Text Column -->
+              <span *ngIf="column.type === 'text' || !column.type">
+                {{ getColumnValue(item, column.key) }}
+              </span>
+
+              <!-- Date Column -->
+              <span *ngIf="column.type === 'date'">
+                {{ getColumnValue(item, column.key) | date:'dd/MM/yyyy' }}
+              </span>
+
+              <!-- Status Column -->
+              <ion-badge
+                *ngIf="column.type === 'status'"
+                [color]="getStatusColor(item, column.key)">
+                {{ getColumnValue(item, column.key) }}
+              </ion-badge>
+
+              <!-- Action Column -->
+              <div *ngIf="column.type === 'action'" class="action-buttons">
+                <ion-button
+                  *ngFor="let action of actions"
+                  size="small"
+                  fill="clear"
+                  [color]="action.color || 'primary'"
+                  [disabled]="action.condition && !action.condition(item)"
+                  (click)="onActionClick(action.key, item)">
+                  <ion-icon [name]="action.icon" slot="start"></ion-icon>
+                  {{ action.label }}
+                </ion-button>
+              </div>
+            </td>
+
+            <!-- Actions Column -->
+            <td *ngIf="actions.length > 0" class="actions">
+              <div class="action-buttons">
+                <ion-button
+                  *ngFor="let action of actions"
+                  size="small"
+                  fill="clear"
+                  [color]="action.color || 'primary'"
+                  [disabled]="action.condition && !action.condition(item)"
+                  (click)="onActionClick(action.key, item)">
+                  <ion-icon [name]="action.icon" slot="start"></ion-icon>
+                  {{ action.label }}
+                </ion-button>
+              </div>
+            </td>
+            </tr>
+          </ng-container>
+
+          <!-- Empty State -->
+          <tr *ngIf="pagedData.length === 0">
+            <td [attr.colspan]="columns.length + (actions.length > 0 ? 1 : 0)">
+              <div class="empty-state">
+                <ion-icon [name]="emptyIcon" size="large"></ion-icon>
+                <h3>{{ emptyMessage }}</h3>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Pagination -->
+    <div *ngIf="showPagination && totalPages > 1" class="pagination">
+      <div class="page-controls">
+        <ion-button
+          size="small"
+          fill="outline"
+          (click)="onPageChange(1)"
+          [disabled]="currentPage === 1">
+          «
+        </ion-button>
+        <ion-button
+          size="small"
+          fill="outline"
+          (click)="onPageChange(currentPage - 1)"
+          [disabled]="currentPage === 1">
+          ‹
+        </ion-button>
+
+        <ng-container *ngFor="let page of getPages()">
+          <ion-button
+            size="small"
+            [fill]="page === currentPage ? 'solid' : 'outline'"
+            (click)="onPageChange(page)">
+            {{ page }}
+          </ion-button>
+        </ng-container>
+
+        <ion-button
+          size="small"
+          fill="outline"
+          (click)="onPageChange(currentPage + 1)"
+          [disabled]="currentPage === totalPages">
+          ›
+        </ion-button>
+        <ion-button
+          size="small"
+          fill="outline"
+          (click)="onPageChange(totalPages)"
+          [disabled]="currentPage === totalPages">
+          »
+        </ion-button>
+      </div>
+    </div>
+  </div>
+</ion-content>

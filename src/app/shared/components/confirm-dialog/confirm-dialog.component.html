@@ -1,0 +1,37 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>{{ title }}</ion-title>
+    <ion-buttons slot="end">
+      <ion-button fill="clear" (click)="onCancel()">
+        <ion-icon name="close"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <div class="confirm-dialog-content">
+    <ion-icon [name]="icon" class="confirm-dialog-icon"></ion-icon>
+    <p class="confirm-dialog-message">{{ message }}</p>
+  </div>
+</ion-content>
+
+<ion-footer>
+  <ion-toolbar>
+    <div class="confirm-dialog-actions">
+      <ion-button
+        fill="clear"
+        [color]="cancelColor"
+        (click)="onCancel()"
+        expand="block">
+        {{ cancelText }}
+      </ion-button>
+      <ion-button
+        [color]="confirmColor"
+        (click)="onConfirm()"
+        expand="block">
+        {{ confirmText }}
+      </ion-button>
+    </div>
+  </ion-toolbar>
+</ion-footer>

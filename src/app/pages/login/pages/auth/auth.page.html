@@ -1,0 +1,396 @@
+<ion-content fullscreen class="auth-background">
+  <div class="main-container">
+    <h1 class="main-title1">Soluxury</h1>
+    <h3 class="main-title2">Hospitality</h3>
+  </div>
+
+  <div class="auth-wrapper">
+    <div class="auth-box">
+      <!-- Close Button -->
+      <!-- <button class="close-button" (click)="onClose()">&times;</button> -->
+
+      <!-- Tabs -->
+      <div class="auth-tabs">
+        <div class="auth-tab" [class.active]="selectedTab === 'login'">
+          Login
+        </div>
+        <!-- <div
+          class="auth-tab"
+          [class.active]="selectedTab === 'signup'"
+          (click)="selectTab('signup')"
+        >
+          Sign Up
+        </div> -->
+      </div>
+
+      <div class="auth-header">
+        <h2 class="auth-title">Connexion</h2>
+        <p class="auth-subtitle">Accédez à votre espace en toute sécurité</p>
+      </div>
+
+      <div class="auth-content">
+        <!-- Login Tab -->
+        <ng-container *ngIf="selectedTab === 'login'">
+          <form (ngSubmit)="onLogin()">
+            <!-- Email -->
+            <ion-item>
+              <ion-icon
+                name="mail-outline"
+                slot="start"
+                class="field-icon"
+              ></ion-icon>
+              <ion-label position="floating">Email</ion-label>
+              <ion-input
+                type="email"
+                [(ngModel)]="loginData.email"
+                name="loginEmail"
+                required
+                pattern="^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$"
+                (ionInput)="onLoginFormChange()"
+                [disabled]="isLoggingIn"
+                #loginEmail="ngModel"
+              ></ion-input>
+            </ion-item>
+            <div
+              *ngIf="loginEmail.invalid && loginEmail.touched"
+              class="error-msg"
+            >
+              Email incorrecte
+            </div>
+
+            <!-- Password -->
+            <ion-item class="password-input">
+              <ion-icon
+                name="lock-closed-outline"
+                slot="start"
+                class="field-icon"
+              ></ion-icon>
+              <ion-label position="floating">Password</ion-label>
+              <ion-input
+                [type]="loginPasswordVisible ? 'text' : 'password'"
+                [(ngModel)]="loginData.password"
+                name="loginPassword"
+                required
+                minlength="6"
+                (ionInput)="onLoginFormChange()"
+                [disabled]="isLoggingIn"
+                #loginPassword="ngModel"
+              ></ion-input>
+              <ion-icon
+                slot="end"
+                class="password-toggle"
+                [name]="loginPasswordVisible ? 'eye-off-outline' : 'eye-outline'"
+                (click)="togglePasswordVisibility()"
+                [attr.aria-label]="loginPasswordVisible ? 'Masquer le mot de passe' : 'Afficher le mot de passe'"
+              ></ion-icon>
+            </ion-item>
+            <div
+              *ngIf="loginPassword.invalid && loginPassword.touched"
+              class="error-msg"
+            >
+              Mot de passe requis (min. 6 caractères)
+            </div>
+
+            <div class="forgot-password" (click)="onForgotPassword()">
+              Forgot password?
+            </div>
+
+            <ion-button
+              type="submit"
+              expand="block"
+              class="login-button"
+              [disabled]="!isFormValid || isLoggingIn"
+            >
+              <ion-spinner name="crescent" *ngIf="isLoggingIn"></ion-spinner>
+              <span *ngIf="!isLoggingIn">Login</span>
+              <span *ngIf="isLoggingIn">Connexion...</span>
+            </ion-button>
+
+            <div class="gold-line"></div>
+
+            <!-- Social / Wallet Buttons -->
+            <!-- <div class="alternative-buttons">
+              <ion-button
+                fill="outline"
+                expand="block"
+                (click)="loginWithGoogle('login')"
+              >
+                <ion-icon slot="start" name="logo-google"></ion-icon>
+                Continue with Google
+              </ion-button>
+              <ion-button fill="outline" expand="block" (click)="onXLogin()">
+                <ion-icon slot="start" name="logo-twitter"></ion-icon>
+                Continue with X
+              </ion-button>
+              <ion-button
+                fill="outline"
+                expand="block"
+                (click)="onConnectWallet()"
+              >
+                <ion-icon slot="start" name="wallet"></ion-icon>
+                Continue with Wallet
+              </ion-button>
+            </div> -->
+            <!-- <div class="auth-footer">
+              <div class="auth-links">
+                <span class="create-account" (click)="onCreateAccount()">Créer un compte</span>
+              </div>
+            </div> -->
+          </form>
+        </ng-container>
+
+        <!-- Signup Tab -->
+        <!-- <ng-container *ngIf="selectedTab === 'signup'">
+          <form (ngSubmit)="onSignup()">
+            <!-- STEP 1 -->
+        <!-- <div *ngIf="stepSignup === 1"> -->
+        <!-- Username -->
+        <!-- <ion-item>
+                <ion-label position="floating">Username</ion-label>
+                <ion-input
+                  [(ngModel)]="signupData.username"
+                  name="username"
+                  required
+                  pattern="^[A-Za-z]{3,}$"
+                  #username="ngModel"
+                ></ion-input>
+              </ion-item>
+              <div
+                *ngIf="username.invalid && username.touched"
+                class="error-msg"
+              >
+                Le nom d'utilisateur doit contenir au moins 3 lettres
+              </div> -->
+
+        <!-- Email -->
+        <!-- <ion-item>
+                <ion-label position="floating">Email</ion-label>
+                <ion-input
+                  type="email"
+                  [(ngModel)]="signupData.email"
+                  name="email"
+                  required
+                  pattern="^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$"
+                  #signupEmail="ngModel"
+                ></ion-input>
+              </ion-item>
+              <div
+                *ngIf="signupEmail.invalid && signupEmail.touched"
+                class="error-msg"
+              >
+                Email invalide
+              </div> -->
+
+        <!-- Password -->
+        <!-- <ion-item>
+                <ion-label position="floating">Password</ion-label>
+                <ion-input
+                  type="password"
+                  [(ngModel)]="signupData.password"
+                  name="password"
+                  required
+                  [pattern]="passwordPattern"
+                  #signupPassword="ngModel"
+                ></ion-input>
+              </ion-item>
+              <div
+                *ngIf="signupPassword.invalid && signupPassword.touched"
+                class="error-msg"
+              >
+                Mot de passe invalide : min 8 caractères, 1 maj, 1 min, 1
+                chiffre, 1 caractère
+              </div> -->
+
+        <!-- Confirm Password -->
+        <!-- <ion-item>
+                <ion-label position="floating">Confirm Password</ion-label>
+                <ion-input
+                  type="password"
+                  [(ngModel)]="signupData.confirmPassword"
+                  name="confirmPassword"
+                  required
+                  #confirmPassword="ngModel"
+                ></ion-input>
+              </ion-item>
+              <div
+                *ngIf="signupData.password !== signupData.confirmPassword && confirmPassword.touched"
+                class="error-msg"
+              >
+                Le mot de passe ne correspond pas
+              </div>
+              <ion-button
+                expand="block"
+                type="button"
+                [disabled]="!isStepOneValid()"
+                (click)="goToStepTwo()"
+              >
+                Next Step
+              </ion-button>
+              <div class="gold-line"></div> -->
+
+        <!-- Social Buttons -->
+        <!-- <div class="alternative-buttons">
+                <ion-button
+                  fill="outline"
+                  expand="block"
+                  (click)="loginWithGoogle('signup')"
+                >
+                  <ion-icon slot="start" name="logo-google"></ion-icon>
+                  Continue with Google
+                </ion-button>
+                <ion-button fill="outline" expand="block" (click)="onXLogin()">
+                  <ion-icon slot="start" name="logo-twitter"></ion-icon>
+                  Continue with X
+                </ion-button>
+                <ion-button
+                  fill="outline"
+                  expand="block"
+                  (click)="onConnectWallet()"
+                >
+                  <ion-icon slot="start" name="wallet"></ion-icon>
+                  Continue with Wallet
+                </ion-button>
+              </div> -->
+        <!-- </div> -->
+
+        <!-- STEP 2 -->
+
+        <!-- <div *ngIf="stepSignup === 2"> -->
+        <!-- <div > -->
+
+        <!-- <ion-button
+                fill="clear"
+                size="small"
+                (click)="stepSignup = 1"
+                class="back-button"
+              >
+                <ion-icon slot="start" name="arrow-back-outline"></ion-icon>
+                Back
+              </ion-button> -->
+
+        <!-- First Name -->
+        <!-- <ion-item>
+                <ion-label position="floating">First Name</ion-label>
+                <ion-input
+                  [(ngModel)]="signupData.fname"
+                  name="firstName"
+                  required
+                  pattern="^[a-zA-Z]{2,}$"
+                  #fname="ngModel"
+                ></ion-input>
+              </ion-item>
+              <div *ngIf="fname.invalid && fname.touched" class="error-msg">
+                Prénom invalide (lettres uniquement, min 2 caractères)
+              </div> -->
+
+        <!-- Last Name -->
+        <!-- <ion-item>
+                <ion-label position="floating">Last Name</ion-label>
+                <ion-input
+                  [(ngModel)]="signupData.lname"
+                  name="lastName"
+                  required
+                  pattern="^[a-zA-Z]{2,}$"
+                  #lname="ngModel"
+                ></ion-input>
+              </ion-item>
+              <div *ngIf="lname.invalid && lname.touched" class="error-msg">
+                Nom invalide (lettres uniquement, min 2 caractères)
+              </div>
+
+              <div class="phone-field-container">
+                <ion-label class="phone-label">Phone Number</ion-label>
+                <ngx-intl-tel-input
+                  [cssClass]="'phone-intl'"
+                  [preferredCountries]="['ma', 'us', 'fr']"
+                  [enableAutoCountrySelect]="true"
+                  [searchCountryFlag]="true"
+                  [selectFirstCountry]="true"
+                  [phoneValidation]="true"
+                  [(ngModel)]="signupData.phone_number"
+                  name="phone_number"
+                  #phone="ngModel"
+                >
+                </ngx-intl-tel-input>
+              </div>
+              <div *ngIf="phone.touched  && !isPhoneValid()" class="error-msg">
+                Numéro invalide
+              </div> -->
+
+        <!-- <div *ngIf="!isPhoneValid()" class="error-msg">
+  Numéro invalide
+</div> -->
+
+        <!-- <ion-item>
+                <ion-label position="floating">Birth Date</ion-label>
+                <ion-input
+                  type="date"
+                  [(ngModel)]="signupData.date_naissance"
+                  name="birthDate"
+                  required
+                ></ion-input>
+              </ion-item>
+              <ion-item>
+                <ion-label>Gender</ion-label>
+                <ion-select
+                  [(ngModel)]="signupData.gender"
+                  name="gender"
+                  placeholder="Select Gender"
+                  interface="popover"
+                  [interfaceOptions]="customSelectOptions"
+                  (ionChange)="onGenderChange($event.detail.value)"
+                >
+                  <ion-select-option *ngFor="let g of genres" [value]="g.code"
+                    >{{ g.label_en }}</ion-select-option
+                  >
+                </ion-select>
+              </ion-item>
+
+              <ion-item lines="none">
+                <ion-checkbox
+                  slot="start"
+                  [(ngModel)]="signupData.acceptTerms"
+                  name="acceptTerms"
+                  required
+                ></ion-checkbox>
+                <ion-label>I agree to the Terms & Conditions</ion-label>
+              </ion-item>
+              <ion-button
+                expand="block"
+                type="submit"
+                [disabled]="!isStepTwoValid()"
+              >
+                Sign Up
+              </ion-button>
+              <div class="gold-line"></div> -->
+
+        <!-- Social Buttons -->
+        <!-- <div class="alternative-buttons">
+                <ion-button
+                  fill="outline"
+                  expand="block"
+                  (click)="loginWithGoogle('signup')"
+                >
+                  <ion-icon slot="start" name="logo-google"></ion-icon>
+                  Continue with Google
+                </ion-button>
+                <ion-button fill="outline" expand="block" (click)="onXLogin()">
+                  <ion-icon slot="start" name="logo-twitter"></ion-icon>
+                  Continue with X
+                </ion-button>
+                <ion-button
+                  fill="outline"
+                  expand="block"
+                  (click)="onConnectWallet()"
+                >
+                  <ion-icon slot="start" name="wallet"></ion-icon>
+                  Continue with Wallet
+                </ion-button>
+              </div> -->
+        <!-- </div>
+          </form>
+        </ng-container> -->
+      </div>
+    </div>
+  </div>
+</ion-content>

@@ -1,0 +1,69 @@
+
+<ion-header>
+  <ion-toolbar class="modern-toolbar">
+    <ion-title class="modern-title">PREVIEW VIDEO</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <!-- État de chargement -->
+  <div *ngIf="isLoading" class="loading-container">
+    <ion-spinner name="crescent"></ion-spinner>
+    <p>Chargement de la vidéo...</p>
+  </div>
+
+  <!-- Contenu de la vidéo -->
+  <div *ngIf="!isLoading && video" class="form-container">
+    <ion-card class="form-card">
+      <ion-card-content>
+
+        <!-- Infos vidéo -->
+        <div class="video-info">
+          <h2>{{ video.type }}</h2>
+          <p>Date : {{ video.createdAt | date:'yyyy-MM-dd' }}</p>
+        </div>
+
+        <!-- Player vidéo -->
+        <div class="video-container">
+          <video controls [src]="safeUrl || video.url">
+            Votre navigateur ne supporte pas la lecture de cette vidéo.
+          </video>
+        </div>
+
+        <!-- Actions -->
+        <div class="form-actions">
+          <ion-button fill="outline" color="medium" (click)="goBack()">
+            ⬅ Retour
+          </ion-button>
+          <ion-button color="danger" (click)="deleteVideo(video.id)" [disabled]="isDeleting">
+            🗑 {{ isDeleting ? 'Suppression...' : 'Supprimer vidéo' }}
+          </ion-button>
+        </div>
+
+      </ion-card-content>
+    </ion-card>
+  </div>
+
+  <!-- État d'erreur -->
+  <div *ngIf="!isLoading && !video" class="error-container">
+    <ion-card class="form-card">
+      <ion-card-content>
+        <div class="error-state">
+          <h2>Vidéo non trouvée</h2>
+          <p>La vidéo demandée n'existe pas ou n'a pas pu être chargée.</p>
+          <ion-button fill="outline" color="medium" (click)="goBack()">
+            ⬅ Retour à la liste
+          </ion-button>
+        </div>
+      </ion-card-content>
+    </ion-card>
+  </div>
+
+  <!-- Toast -->
+  <ion-toast
+    [isOpen]="!!toastMessage"
+    [message]="toastMessage"
+    [duration]="3000"
+    (didDismiss)="toastMessage = ''">
+  </ion-toast>
+</ion-content>

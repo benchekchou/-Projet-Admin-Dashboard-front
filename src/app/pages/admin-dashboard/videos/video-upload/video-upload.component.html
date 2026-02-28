@@ -1,0 +1,122 @@
+<!-- <ion-header>
+  <ion-toolbar color="black" class="modern-toolbar">
+    <ion-title class="modern-title"></ion-title>
+  </ion-toolbar>
+</ion-header> -->
+<ion-header>
+  <ion-toolbar class="modern-toolbar">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/admin/v"></ion-back-button>
+    </ion-buttons>
+    <ion-title class="modern-title">{{ isEditMode ? 'Modifier la vidéo' : 'Uploader une nouvelle vidéo' }}</ion-title>
+  </ion-toolbar>
+  </ion-header>
+<ion-content>
+  <!-- Loading Spinner -->
+  <div *ngIf="isSaving" class="loading-container">
+    <ion-spinner name="crescent"></ion-spinner>
+    <p>Upload en cours...</p>
+  </div>
+
+  <!-- Video Upload Form -->
+  <div *ngIf="!isSaving && canUploadMedia; else videoReadOnly" class="form-container">
+    <ion-card class="form-card">
+      <ion-card-content>
+        <form [formGroup]="videoForm" (ngSubmit)="onSubmit()">
+
+          <!-- Titre -->
+          <ion-item class="form-item">
+            <ion-label position="stacked" color="primary">Titre de la vidéo *</ion-label>
+            <ion-input
+              formControlName="title"
+              placeholder="Entrez le titre"
+              type="text">
+            </ion-input>
+          </ion-item>
+          <div *ngIf="getFieldError('title')" class="error-message">
+            {{ getFieldError('title') }}
+          </div>
+
+          <!-- Ordre d'affichage -->
+          <ion-item class="form-item">
+            <ion-label position="stacked" color="primary">Ordre *</ion-label>
+            <ion-input
+              formControlName="orderIndex"
+              type="number"
+              inputmode="numeric"
+              min="0"
+              placeholder="0">
+            </ion-input>
+          </ion-item>
+          <div *ngIf="getFieldError('orderIndex')" class="error-message">
+            {{ getFieldError('orderIndex') }}
+          </div>
+
+          <!-- Fichier Vidéo -->
+          <ion-item class="form-item">
+            <ion-label position="stacked" color="primary">Choisir un fichier vidéo *</ion-label>
+            <input
+              type="file"
+              accept="video/*"
+              (change)="onFileSelected($event)"
+              class="native-input" />
+          </ion-item>
+          <div *ngIf="fileError" class="error-message">
+            {{ fileError }}
+          </div>
+
+          <!-- Description -->
+          <ion-item class="form-item">
+            <ion-label position="stacked" color="primary">Description *</ion-label>
+            <ion-textarea
+              formControlName="description"
+              placeholder="Décrivez la vidéo..."
+              rows="4">
+            </ion-textarea>
+          </ion-item>
+          <div *ngIf="getFieldError('description')" class="error-message">
+            {{ getFieldError('description') }}
+          </div>
+
+          <!-- Actions -->
+          <div class="form-actions">
+            <ion-button
+              type="button"
+              fill="outline"
+              color="medium"
+              (click)="goBack()"
+              [disabled]="isSaving">
+              Annuler
+            </ion-button>
+
+            <ion-button
+              type="submit"
+              color="primary"
+              [disabled]="videoForm.invalid || isSaving">
+              <ion-icon *ngIf="!isSaving" name="cloud-upload" slot="start"></ion-icon>
+              <ion-spinner *ngIf="isSaving" name="crescent" slot="start"></ion-spinner>
+              {{ isSaving ? (isEditMode ? 'Mise à jour...' : 'Upload...') : (isEditMode ? 'Mettre à jour' : 'Uploader') }}
+            </ion-button>
+          </div>
+
+        </form>
+      </ion-card-content>
+    </ion-card>
+  </div>
+
+  <!-- Toast -->
+  <ion-toast
+    [isOpen]="!!toastMessage"
+    [message]="toastMessage"
+    [duration]="3000"
+    (didDismiss)="toastMessage = ''">
+  </ion-toast>
+
+  <ng-template #videoReadOnly>
+    <div class="readonly-info">
+      <ion-icon name="alert-circle-outline" size="large"></ion-icon>
+      <h3>Accès restreint</h3>
+      <p>Vous pouvez visionner les vidéos existantes, mais seuls les rôles autorisés peuvent les ajouter ou les modifier.</p>
+    </div>
+  </ng-template>
+</ion-content>

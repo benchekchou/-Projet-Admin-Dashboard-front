@@ -1,0 +1,51 @@
+<ion-header>
+  <ion-toolbar class="modern-toolbar">
+    <ion-buttons slot="start" >
+      <ion-back-button defaultHref="/admin/users"></ion-back-button>
+    </ion-buttons>
+    <ion-title class="modern-title">Inviter un utilisateur</ion-title>
+  </ion-toolbar>
+  </ion-header>
+
+<ion-content>
+  <ion-card>
+    <ion-card-content>
+      <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+        <ion-item lines="full">
+          <ion-label position="stacked">Email</ion-label>
+          <ion-input type="email" formControlName="email" placeholder="ex: user@example.com"></ion-input>
+        </ion-item>
+        <div *ngIf="f['email'].touched && f['email'].invalid" style="color:#e53935; margin:6px 16px 0; font-size: 13px;">
+          <div *ngIf="f['email'].errors?.['required']">L'email est obligatoire.</div>
+          <div *ngIf="f['email'].errors?.['email']">Format d'email invalide.</div>
+        </div>
+
+        <ion-item lines="full" style="margin-top:12px;">
+          <ion-label position="stacked">Rôle</ion-label>
+          <ion-select formControlName="role" interface="popover" placeholder="Choisir un rôle">
+            <ion-select-option *ngFor="let r of roles" [value]="r.value">{{ r.label }}</ion-select-option>
+          </ion-select>
+        </ion-item>
+        <div *ngIf="f['role'].touched && f['role'].invalid" style="color:#e53935; margin:6px 16px 0; font-size: 13px;">
+          <div>Le rôle est obligatoire.</div>
+        </div>
+
+        <div style="display:flex; gap:12px; margin-top:16px;">
+          <ion-button type="submit" [disabled]="isSubmitting || form.invalid" color="primary">
+            Préparer l'invitation
+          </ion-button>
+          <ion-button type="button" fill="outline" (click)="form.reset({ role: 'admin' })">
+            Réinitialiser
+          </ion-button>
+        </div>
+      </form>
+    </ion-card-content>
+  </ion-card>
+
+  <ion-toast
+    [isOpen]="!!toastMessage"
+    [message]="toastMessage"
+    [duration]="2000"
+    (didDismiss)="toastMessage = ''">
+  </ion-toast>
+  </ion-content>

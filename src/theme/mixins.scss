@@ -1,0 +1,38 @@
+@use './variables' as vars;
+@use 'sass:map';
+
+@mixin respond-to($breakpoint) {
+  $breakpoints: vars.$breakpoints;
+
+  @if map.has-key($breakpoints, $breakpoint) {
+    @media (max-width: map.get($breakpoints, $breakpoint)) {
+      @content;
+    }
+  } @else {
+    @warn 'Unknown breakpoint `#{$breakpoint}` in mixin respond-to.';
+  }
+}
+
+@mixin glass-panel($blur: 12px, $opacity: 0.75) {
+  background: rgba(26, 26, 26, $opacity);
+  backdrop-filter: blur($blur);
+  border: 1px solid vars.$color-border;
+  border-radius: vars.$border-radius-lg;
+  box-shadow: vars.$box-shadow-soft;
+}
+
+@mixin heading-style($size: 1.5rem, $weight: vars.$font-weight-bold) {
+  font-family: vars.$font-family-heading;
+  font-size: $size;
+  font-weight: $weight;
+  color: vars.$color-primary;
+  letter-spacing: 0.05em;
+}
+
+@mixin flex-center($direction: row, $gap: 1rem) {
+  display: flex;
+  flex-direction: $direction;
+  align-items: center;
+  justify-content: center;
+  gap: $gap;
+}

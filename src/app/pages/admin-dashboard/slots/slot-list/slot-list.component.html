@@ -1,0 +1,201 @@
+<ion-content>
+  <ion-refresher slot="fixed" (ionRefresh)="refresh($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <section class="table-shell">
+    <header class="table-toolbar">
+      <div class="table-search">
+        <ion-icon name="search" aria-hidden="true"></ion-icon>
+        <input
+          #searchInput
+          type="search"
+          placeholder="Rechercher un slot..."
+          (keyup.enter)="search(searchInput.value)"
+          (input)="onSearchChange($event)"
+        />
+        <button
+          type="button"
+          class="search-trigger"
+          (click)="search(searchInput.value)"
+          aria-label="Lancer la recherche"
+        >
+          Rechercher
+        </button>
+      </div>
+
+      <ion-button class="table-action-primary" color="warning" (click)="createNewSlot()">
+        <ion-icon name="add" slot="start"></ion-icon>
+        Ajouter
+      </ion-button>
+    </header>
+
+    <div *ngIf="isLoading" class="table-loading">
+      <ion-spinner name="crescent"></ion-spinner>
+      <p>Chargement des slots...</p>
+    </div>
+
+    <ng-container *ngIf="!isLoading">
+      <div class="table-card">
+        <table class="app-table">
+          <thead>
+            <tr>
+              <th scope="col" (click)="onSort('name')" class="sortable">
+                <span>Nom</span>
+                <ion-icon [name]="getSortIcon('name')" aria-hidden="true"></ion-icon>
+              </th>
+              <th scope="col" (click)="onSort('level')" class="sortable is-center">
+                <span>Niveau</span>
+                <ion-icon [name]="getSortIcon('level')" aria-hidden="true"></ion-icon>
+              </th>
+              <th scope="col" (click)="onSort('base_price_usd')" class="sortable is-right">
+                <span>Prix de base (USD)</span>
+                <ion-icon [name]="getSortIcon('base_price_usd')" aria-hidden="true"></ion-icon>
+              </th>
+              <th scope="col" (click)="onSort('is_active')" class="sortable is-center">
+                <span>Statut</span>
+                <ion-icon [name]="getSortIcon('is_active')" aria-hidden="true"></ion-icon>
+              </th>
+              <th scope="col" (click)="onSort('is_sellable')" class="sortable is-center">
+                <span>Vendable</span>
+                <ion-icon [name]="getSortIcon('is_sellable')" aria-hidden="true"></ion-icon>
+              </th>
+              <th scope="col" (click)="onSort('created_at')" class="sortable is-center">
+                <span>Créé le</span>
+                <ion-icon [name]="getSortIcon('created_at')" aria-hidden="true"></ion-icon>
+              </th>
+              <th scope="col" (click)="onSort('updated_at')" class="sortable is-center">
+                <span>Modifié le</span>
+                <ion-icon [name]="getSortIcon('updated_at')" aria-hidden="true"></ion-icon>
+              </th>
+              <th scope="col" class="is-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let slot of pagedSlots">
+              <td>
+                <div class="name-cell">
+                  <img
+                    *ngIf="slot.image_url"
+                    [src]="slot.image_url"
+                    alt="Illustration du slot"
+                    class="thumb"
+                  />
+                  <div class="name-desc">
+                    <span class="name">{{ slot.name }}</span>
+                  </div>
+                </div>
+              </td>
+              <td class="is-center">
+                <ion-chip color="primary" class="type-chip">
+                  Niveau {{ slot.level }}
+                </ion-chip>
+              </td>
+              <td class="is-right">{{ formatPrice(slot.base_price_usd) }}</td>
+              <td class="is-center">
+                <ion-badge [color]="slot.is_active ? 'success' : 'danger'" class="status-badge">
+                  {{ slot.is_active ? "Actif" : "Inactif" }}
+                </ion-badge>
+              </td>
+              <td class="is-center">
+                <ion-badge [color]="slot.is_sellable ? 'success' : 'medium'" class="status-badge">
+                  {{ slot.is_sellable ? "Oui" : "Non" }}
+                </ion-badge>
+              </td>
+              <td class="is-center">{{ slot.created_at | date : "dd/MM/yyyy" }}</td>
+              <td class="is-center">{{ slot.updated_at | date : "dd/MM/yyyy" }}</td>
+              <td class="table-actions is-right">
+                <ion-button
+                  size="small"
+                  fill="outline"
+                  color="secondary"
+                  (click)="editSlot(slot)"
+                  class="table-action-button"
+                >
+                  <ion-icon name="create" slot="start"></ion-icon>
+                  Modifier
+                </ion-button>
+                <ion-button
+                  size="small"
+                  fill="outline"
+                  [color]="slot.is_active ? 'success' : 'warning'"
+                  (click)="toggleSlotStatus(slot)"
+                  class="table-action-button"
+                >
+                  <ion-icon
+                    [name]="slot.is_active ? 'power' : 'power-outline'"
+                    slot="start"
+                  ></ion-icon>
+                  {{ getStatusText(slot.is_active) }}
+                </ion-button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <nav class="table-pagination" aria-label="Pagination slots">
+        <div class="page-controls">
+          <ion-button
+            size="small"
+            fill="outline"
+            (click)="goToPage(1)"
+            [disabled]="currentPage === 1"
+          >
+            &laquo;
+          </ion-button>
+          <ion-button
+            size="small"
+            fill="outline"
+            (click)="goToPage(currentPage - 1)"
+            [disabled]="currentPage === 1"
+          >
+            &lsaquo;
+          </ion-button>
+
+          <ng-container *ngFor="let p of getPages()">
+            <ion-button
+              size="small"
+              [fill]="p === currentPage ? 'solid' : 'outline'"
+              (click)="goToPage(p)"
+            >
+              {{ p }}
+            </ion-button>
+          </ng-container>
+
+          <ion-button
+            size="small"
+            fill="outline"
+            (click)="goToPage(currentPage + 1)"
+            [disabled]="currentPage === totalPages"
+          >
+            &rsaquo;
+          </ion-button>
+          <ion-button
+            size="small"
+            fill="outline"
+            (click)="goToPage(totalPages)"
+            [disabled]="currentPage === totalPages"
+          >
+            &raquo;
+          </ion-button>
+        </div>
+      </nav>
+    </ng-container>
+
+    <div *ngIf="filteredSlots.length === 0 && !isLoading" class="table-empty">
+      <ion-icon name="grid-outline" size="large"></ion-icon>
+      <h3>Aucun slot trouvé</h3>
+      <p>Commencez par créer votre premier slot</p>
+    </div>
+
+    <ion-toast
+      [isOpen]="!!toastMessage"
+      [message]="toastMessage"
+      [duration]="3000"
+      (didDismiss)="toastMessage = ''"
+    >
+    </ion-toast>
+  </section>
+</ion-content>
+

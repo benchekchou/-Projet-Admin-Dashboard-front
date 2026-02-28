@@ -1,0 +1,64 @@
+<ion-app>
+  <ion-split-pane contentId="main-content">
+    <!-- Side Menu -->
+    <ion-menu contentId="main-content" type="overlay">
+      <ion-content>
+        <div class="menu-header" (click)="goToHome()" style="cursor: pointer;">
+
+          <img
+            src="assets/images/logo.jpg"
+            alt="Soluxury Logo"
+            class="logo-image"
+          />
+          <span class="brand-name">Soluxury</span>
+        </div>
+
+        <ion-list>
+          <ion-list-header>
+            <ion-label>Navigation</ion-label>
+          </ion-list-header>
+          <!--  je peux ajouter ici un variavle qui aller avec le role de l'admin -->
+          <ion-menu-toggle auto-hide="false" *ngFor="let p of visiblePages">
+            <ion-item button routerLink="{{ p.url }}" routerDirection="root" (click)="onMenuItemClick(p.componentTitle, p.url)">
+              <ion-icon slot="start" name="{{ p.icon }}"></ion-icon>
+              <ion-label>{{ p.title }}</ion-label>
+            </ion-item>
+          </ion-menu-toggle>
+        </ion-list>
+
+        <!--  <div class="menu-footer">
+          <ion-item button (click)="navigateToHome()">
+            <ion-icon slot="start" name="home-outline"></ion-icon>
+            <ion-label>Retour au Marketplace</ion-label>
+          </ion-item> -->
+
+        <ion-item button (click)="logout()">
+          <ion-icon slot="start" name="log-out-outline"></ion-icon>
+          <ion-label>Déconnexion</ion-label>
+        </ion-item>
+      </ion-content>
+    </ion-menu>
+
+    <!-- Main Content -->
+    <div class="ion-page" id="main-content">
+      <ion-header>
+        <ion-toolbar color="black">
+          <ion-buttons slot="start">
+            <ion-menu-button color="primary"></ion-menu-button>
+          </ion-buttons>
+          <ion-title class="text-center">{{ selectedComponentTitle }}</ion-title>
+          <ion-buttons slot="end" *ngIf="currentRoleLabel">
+            <ion-chip color="tertiary" outline="true">
+              <ion-icon slot="start" name="person-circle-outline"></ion-icon>
+              <ion-label>Role: {{ currentRoleLabel }}</ion-label>
+            </ion-chip>
+          </ion-buttons>
+        </ion-toolbar>
+      </ion-header>
+
+      <ion-content>
+        <ion-router-outlet></ion-router-outlet>
+      </ion-content>
+    </div>
+  </ion-split-pane>
+</ion-app>

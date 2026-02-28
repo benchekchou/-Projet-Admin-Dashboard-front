@@ -1,0 +1,92 @@
+
+
+<ion-content>
+  <ion-refresher slot="fixed" (ionRefresh)="refresh($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+     <!-- Quick Actions -->
+    <!-- <div class="quick-actions" *ngIf="!isLoading && stats">
+      <h3 class="section-title">Actions Rapides</h3>
+      <div class="actions-grid">
+        <ion-button fill="outline" class="action-button">
+          <ion-icon name="trending-up-outline" slot="start"></ion-icon>
+          Voir Statistiques Packs
+        </ion-button>
+        <ion-button fill="outline" class="action-button">
+          <ion-icon name="people-outline" slot="start"></ion-icon>
+          Voir Statistiques Utilisateurs
+        </ion-button>
+        <ion-button fill="outline" class="action-button">
+          <ion-icon name="trophy-outline" slot="start"></ion-icon>
+          Voir Statistiques NFTs
+        </ion-button>
+        <ion-button fill="outline" class="action-button">
+          <ion-icon name="refresh-outline" slot="start"></ion-icon>
+          Actualiser les Données
+        </ion-button>
+      </div>
+    </div> -->
+
+  <div class="stats-container">
+
+    <!-- Loading State -->
+    <div class="loading-container" *ngIf="isLoading">
+      <ion-spinner></ion-spinner>
+      <p>Chargement des statistiques...</p>
+    </div>
+
+    <!-- stats-overview.component.html -->
+<!-- stats-overview.component.html -->
+<ion-grid *ngIf="!isLoading && stats">
+  <ion-row>
+    <ion-col
+      size="12"
+      size-md="6"
+      size-lg="3"
+      *ngFor="let card of statCards">
+
+      <!-- On met button + (click) sur la carte -->
+      <ion-card
+        button
+        class="stat-card {{ card.cssClass }}"
+        (click)="onCardClick(card)">
+
+        <ion-card-header>
+          <div class="stat-header">
+            <ion-icon [name]="card.icon" class="stat-icon"></ion-icon>
+            <ion-card-title>{{ card.title }}</ion-card-title>
+          </div>
+        </ion-card-header>
+
+        <ion-card-content>
+          <div class="stat-content">
+            <div class="stat-value">{{ card.value }}</div>
+            <div class="stat-details">
+              <div
+                class="stat-detail"
+                *ngFor="let detail of card.details">
+                <span class="detail-label">{{ detail.label }}</span>
+                <span class="detail-value">{{ detail.value }}</span>
+              </div>
+            </div>
+          </div>
+        </ion-card-content>
+      </ion-card>
+
+    </ion-col>
+  </ion-row>
+</ion-grid>
+
+
+
+
+    <!-- Empty State -->
+    <div class="empty-state" *ngIf="!isLoading && !stats">
+      <ion-icon name="trending-up-outline" size="large"></ion-icon>
+      <h3>Données non disponibles</h3>
+      <p>Impossible de charger les statistiques pour le moment</p>
+    </div>
+
+  </div>
+</ion-content>

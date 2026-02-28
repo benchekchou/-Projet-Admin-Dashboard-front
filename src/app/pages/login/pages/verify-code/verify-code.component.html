@@ -1,0 +1,101 @@
+<ion-content class="verify-code-content">
+  <div class="verify-container">
+
+    <!-- Header avec bouton retour -->
+    <div class="header-section">
+      <ion-button
+        fill="clear"
+        class="back-button"
+        (click)="goBack()"
+        [disabled]="isVerifying">
+        <ion-icon name="arrow-back" slot="icon-only"></ion-icon>
+      </ion-button>
+    </div>
+
+    <!-- Section principale -->
+    <div class="main-section">
+
+      <!-- Icône et titre -->
+      <div class="title-section">
+        <div class="icon-container">
+          <ion-icon name="mail" class="mail-icon"></ion-icon>
+        </div>
+        <h1 class="title">Vérification</h1>
+        <p class="subtitle">
+          Nous avons envoyé un code de vérification à
+          <br>
+          <strong>{{ userEmail }}</strong>
+        </p>
+      </div>
+
+      <!-- Champs de saisie du code -->
+      <div class="code-section">
+        <div class="code-inputs" [class.error]="hasError" [class.verifying]="isVerifying">
+          <input
+            #codeInput
+            *ngFor="let digit of code; let i = index"
+            type="text"
+            class="code-input"
+            [value]="digit"
+            maxlength="1"
+            inputmode="numeric"
+            pattern="[0-9]*"
+            autocomplete="one-time-code"
+            (input)="onInput($event, i)"
+            (keydown)="onKeyDown($event, i)"
+            (paste)="onPaste($event, i)"
+            [disabled]="isVerifying"
+          />
+        </div>
+
+        <!-- Message d'erreur -->
+        <div class="error-message" *ngIf="hasError">
+          <ion-icon name="alert-circle" class="error-icon"></ion-icon>
+          {{ errorMessage }}
+        </div>
+      </div>
+
+      <!-- Bouton de vérification -->
+      <div class="action-section">
+        <ion-button
+          expand="block"
+          class="verify-button"
+          [disabled]="!isCodeComplete() || isVerifying"
+          (click)="verifyCode()">
+
+          <ion-spinner name="crescent" *ngIf="isVerifying"></ion-spinner>
+          <span *ngIf="!isVerifying">Vérifier le code</span>
+          <span *ngIf="isVerifying">Vérification...</span>
+        </ion-button>
+      </div>
+
+      <!-- Section de renvoi -->
+      <div class="resend-section">
+        <p class="resend-text">Vous n'avez pas reçu le code ?</p>
+
+        <ion-button
+          fill="clear"
+          class="resend-button"
+          [disabled]="!canResend || isLoading"
+          (click)="resendCode()">
+
+          <ion-spinner name="dots" size="small" *ngIf="isLoading"></ion-spinner>
+          <span *ngIf="!isLoading && canResend">Renvoyer le code</span>
+          <span *ngIf="!canResend">Renvoyer dans {{ resendTimer }}s</span>
+        </ion-button>
+      </div>
+
+    </div>
+
+    <!-- Footer avec conseils -->
+    <div class="footer-section">
+      <div class="tips">
+        <ion-icon name="information-circle" class="tip-icon"></ion-icon>
+        <span class="tip-text">
+          Vérifiez vos spams si vous ne trouvez pas l'email
+        </span>
+      </div>
+    </div>
+
+  </div>
+</ion-content>

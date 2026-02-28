@@ -1,0 +1,62 @@
+<div class="search-filter-container">
+  <div class="input-group">
+    <button type="button" class="btn btn-primary" (click)="triggerAction('create', null)">
+      Ajouter
+    </button>
+    <input
+      type="search"
+      class="form-control"
+      placeholder="Rechercher..."
+      [(ngModel)]="searchTerm"
+      (input)="filterData()"
+    />
+    <button type="button" class="btn btn-primary">
+      <ion-icon name="search"></ion-icon>
+    </button>
+  </div>
+</div>
+
+<div *ngIf="isLoading" class="loading-container">
+  <ion-spinner name="crescent"></ion-spinner>
+  <p>{{ loadingMessage }}</p>
+</div>
+
+<div *ngIf="!isLoading" class="table-wrapper">
+  <table class="packs-table">
+    <thead>
+      <tr>
+        <th *ngFor="let col of columns" (click)="onSort(col.key)" [class.sortable]="col.sortable">
+          {{ col.label }}
+          <ion-icon *ngIf="col.sortable" [name]="sortKey === col.key ? (sortDirection === 'asc' ? 'arrow-up-outline' : 'arrow-down-outline') : 'remove-outline'"></ion-icon>
+        </th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      @for (item of pagedItems; track item[idKey]) {
+        <tr>
+          @for (col of columns; track col.key) {
+            <td>{{ item[col.key] }}</td>
+          }
+          <td class="actions">
+            <ion-button fill="clear" size="small" (click)="triggerAction('view', item)">
+              <ion-icon name="eye"></ion-icon>
+            </ion-button>
+            <ion-button fill="clear" size="small" color="secondary" (click)="triggerAction('edit', item)">
+              <ion-icon name="create"></ion-icon>
+            </ion-button>
+            <ion-button fill="clear" size="small" color="warning" (click)="triggerAction('toggle', item)">
+              <ion-icon name="power-outline"></ion-icon>
+            </ion-button>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
+
+<div *ngIf="!isLoading && filteredItems.length === 0" class="empty-state">
+  <ion-icon name="cube-outline" size="large"></ion-icon>
+  <h3>Aucun élément trouvé</h3>
+</div>

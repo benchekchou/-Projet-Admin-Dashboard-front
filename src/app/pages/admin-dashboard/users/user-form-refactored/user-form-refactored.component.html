@@ -1,0 +1,38 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/admin/users/userAdmin"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Inviter un administrateur</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="form-container">
+    <!-- Formulaire générique -->
+    <app-form-card
+      title="Nouvel Administrateur"
+      subtitle="Créez un nouveau compte administrateur pour votre équipe"
+      [form]="form"
+      [fields]="fields"
+      [actions]="actions"
+      [loading]="loading"
+      [showValidationErrors]="true"
+      (submit)="onSubmit()"
+      (action)="onAction($event)">
+    </app-form-card>
+
+    <!-- Toast pour les notifications -->
+    <ion-toast
+      [isOpen]="!!toastMessage"
+      [message]="toastMessage"
+      [duration]="3000"
+      (didDismiss)="toastMessage = ''">
+    </ion-toast>
+  </div>
+</ion-content>
+
+
+
+
+

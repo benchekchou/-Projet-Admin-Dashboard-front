@@ -1,0 +1,160 @@
+<ion-header>
+  <ion-toolbar color="black" class="graph-toolbar">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/admin/stats"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Analyse packs</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="graph-content">
+  <ion-refresher slot="fixed" (ionRefresh)="refresh($event)">
+    <ion-refresher-content
+      pullingIcon="refresh-outline"
+      pullingText="Glisser pour rafraichir"
+      refreshingSpinner="crescent"
+      refreshingText="Mise &agrave; jour..."
+    ></ion-refresher-content>
+  </ion-refresher>
+
+  <div class="stats-shell">
+    <div *ngIf="isLoading" class="loading-state">
+      <ion-spinner name="crescent"></ion-spinner>
+      <p>Chargement des statistiques packs...</p>
+    </div>
+
+    <ng-container *ngIf="!isLoading">
+      <div class="feedback-banner error" *ngIf="hasError">
+        <ion-icon name="alert-circle-outline" aria-hidden="true"></ion-icon>
+        <div>
+          <strong>Donn&eacute;es temps r&eacute;el indisponibles.</strong>
+          <span>Affichage d&apos;un jeu de d&eacute;monstration.</span>
+        </div>
+      </div>
+
+      <div class="feedback-banner warning" *ngIf="!hasError && usingFallback">
+        <ion-icon name="alert-circle-outline" aria-hidden="true"></ion-icon>
+        <div>
+          <strong>Donn&eacute;es de d&eacute;monstration.</strong>
+          <span>Personnalisez ce module d&egrave;s que l&apos;API renvoie des valeurs.</span>
+        </div>
+      </div>
+
+      <ion-grid class="metrics-grid" *ngIf="metrics.length">
+        <ion-row>
+          <ion-col size="12" size-md="6" size-lg="3" *ngFor="let tile of metrics; trackBy: trackByLabel">
+            <ion-card class="metric-card">
+              <ion-card-header>
+                <ion-icon [name]="tile.icon" class="metric-icon" aria-hidden="true"></ion-icon>
+                <ion-card-subtitle>{{ tile.helper }}</ion-card-subtitle>
+                <ion-card-title>{{ tile.label }}</ion-card-title>
+              </ion-card-header>
+              <ion-card-content>
+                <div class="metric-value">{{ tile.value }}</div>
+              </ion-card-content>
+            </ion-card>
+          </ion-col>
+        </ion-row>
+      </ion-grid>
+
+      <ion-grid class="insights-grid" *ngIf="leaderboard.length">
+        <ion-row>
+          <ion-col size="12" size-md="4" *ngFor="let card of leaderboard; trackBy: trackByLabel">
+            <ion-card class="insight-card">
+              <ion-card-content>
+                <div class="insight-header">
+                  <ion-icon [name]="card.icon" aria-hidden="true"></ion-icon>
+                  <span class="insight-title">{{ card.title }}</span>
+                </div>
+                <div class="insight-body">
+                  <span class="insight-pack">{{ card.packName }}</span>
+                  <span class="insight-metric">{{ card.metricValue }}</span>
+                  <span class="insight-caption">{{ card.metricLabel }}</span>
+                </div>
+              </ion-card-content>
+            </ion-card>
+          </ion-col>
+        </ion-row>
+      </ion-grid>
+
+      <section class="graph-section" *ngIf="revenueDistribution.length">
+        <header class="section-header">
+          <div>
+            <h2>Distribution du revenu</h2>
+            <p>Part de chaque pack dans le chiffre d&apos;affaires global.</p>
+          </div>
+          <ion-badge color="warning">{{ formatCurrency(totalRevenue) }}</ion-badge>
+        </header>
+
+        <div class="graph-card">
+          <div class="graph-row" *ngFor="let entry of revenueDistribution; trackBy: trackByLabel">
+            <div class="graph-row-header">
+              <span class="graph-label">{{ entry.label }}</span>
+              <span class="graph-value">{{ entry.value }}</span>
+            </div>
+            <div class="graph-bar">
+              <span class="graph-fill" [style.width.%]="entry.share" [style.background]="entry.color"></span>
+            </div>
+            <div class="graph-share">{{ entry.share | number:'1.0-1' }}%</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="packs-grid" *ngIf="packCards.length">
+        <header class="section-header">
+          <div>
+            <h2>Performance par pack</h2>
+            <p>Suivez les ventes, le revenu et la conversion pour chaque pack.</p>
+          </div>
+        </header>
+
+        <ion-grid>
+          <ion-row>
+            <ion-col size="12" size-md="6" size-xl="4" *ngFor="let pack of packCards; trackBy: trackByPack">
+              <ion-card class="pack-card">
+                <ion-card-header>
+                  <div class="pack-heading">
+                    <ion-chip color="dark" class="type-chip" mode="md">{{ pack.packType }}</ion-chip>
+                    <span class="pack-name">{{ pack.packName }}</span>
+                  </div>
+                  <span class="last-sale">{{ pack.lastSaleLabel }}</span>
+                </ion-card-header>
+                <ion-card-content>
+                  <div class="stat-line">
+                    <span>Revenu</span>
+                    <strong>{{ formatCurrency(pack.totalRevenue) }}</strong>
+                  </div>
+                  <div class="stat-line">
+                    <span>Ventes</span>
+                    <strong>{{ formatNumber(pack.totalSold) }}</strong>
+                  </div>
+                  <div class="stat-line">
+                    <span>Conversion</span>
+                    <strong>{{ formatPercent(pack.conversionRate) }}</strong>
+                  </div>
+                  <div class="stat-line">
+                    <span>Ticket moyen</span>
+                    <strong>{{ formatCurrency(pack.averagePrice) }}</strong>
+                  </div>
+                  <div class="progress-block">
+                    <span>Part du revenu</span>
+                    <div class="progress-bar">
+                      <span class="progress-fill" [style.width.%]="pack.revenueShare" [style.background]="pack.accent"></span>
+                    </div>
+                  </div>
+                  <div class="progress-block">
+                    <span>Part des ventes</span>
+                    <div class="progress-bar">
+                      <span class="progress-fill" [style.width.%]="pack.soldShare" [style.background]="pack.accent"></span>
+                    </div>
+                  </div>
+                </ion-card-content>
+              </ion-card>
+            </ion-col>
+          </ion-row>
+        </ion-grid>
+      </section>
+    </ng-container>
+  </div>
+</ion-content>
+

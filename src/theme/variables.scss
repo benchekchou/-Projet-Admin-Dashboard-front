@@ -1,0 +1,61 @@
+@use 'sass:map';
+
+$color-background: #1a1a1a !default;
+$color-surface: #2c2c2c !default;
+$color-elevated: rgba(28, 28, 28, 0.85) !default;
+$color-primary: #e7bf87 !default;
+$color-primary-contrast: #1a1a1a !default;
+$color-accent: #cd7f32 !default;
+$color-danger: #ff6b6b !default;
+$color-success: #00c48c !default;
+$color-text: #f5f5f5 !default;
+$color-text-muted: rgba(245, 245, 245, 0.72) !default;
+$color-border: rgba(231, 191, 135, 0.25) !default;
+
+$font-family-base: 'Inter', sans-serif !default;
+$font-family-heading: 'Playfair Display', serif !default;
+$font-weight-regular: 400 !default;
+$font-weight-medium: 500 !default;
+$font-weight-semibold: 600 !default;
+$font-weight-bold: 700 !default;
+
+$border-radius-sm: 8px !default;
+$border-radius-md: 12px !default;
+$border-radius-lg: 16px !default;
+
+$box-shadow-soft: 0 6px 18px rgba(0, 0, 0, 0.25) !default;
+$box-shadow-strong: 0 12px 32px rgba(0, 0, 0, 0.35) !default;
+
+$app-spacing-scale: (
+  xs: 0.25rem,
+  sm: 0.5rem,
+  md: 1rem,
+  lg: 1.5rem,
+  xl: 2rem,
+  xxl: 3rem
+) !default;
+
+$breakpoints: (
+  sm: 576px,
+  md: 768px,
+  lg: 992px,
+  xl: 1200px
+) !default;
+
+:root {
+  --app-color-background: #{$color-background};
+  --app-color-surface: #{$color-surface};
+  --app-color-elevated: #{$color-elevated};
+  --app-color-primary: #{$color-primary};
+  --app-color-primary-contrast: #{$color-primary-contrast};
+  --app-color-accent: #{$color-accent};
+  --app-color-text: #{$color-text};
+  --app-color-text-muted: #{$color-text-muted};
+  --app-border-radius-sm: #{$border-radius-sm};
+  --app-border-radius-md: #{$border-radius-md};
+  --app-border-radius-lg: #{$border-radius-lg};
+  --app-box-shadow-soft: #{$box-shadow-soft};
+  --app-box-shadow-strong: #{$box-shadow-strong};
+  --app-font-family-base: #{$font-family-base};
+  --app-font-family-heading: #{$font-family-heading};
+}

@@ -1,0 +1,60 @@
+<ion-content>
+  <div class="signup-admin-container">
+    <ng-container *ngIf="status === 'loading'">
+      <div class="state-box">
+        <ion-spinner name="crescent"></ion-spinner>
+        <p>Vérification du lien…</p>
+      </div>
+    </ng-container>
+
+    <ng-container *ngIf="status === 'invalid'">
+      <div class="state-box error">
+        <ion-icon name="warning-outline"></ion-icon>
+        <h3>Lien d’activation invalide</h3>
+        <p>{{ errorMessage }}</p>
+      </div>
+    </ng-container>
+
+    <ng-container *ngIf="status === 'valid'">
+      <div class="form-card">
+        <h2>Création de compte admin</h2>
+        <p>Veuillez compléter votre inscription.</p>
+
+        <form [formGroup]="form" (ngSubmit)="onSubmit()">
+
+          <ion-item>
+            <ion-label position="floating">Email</ion-label>
+            <ion-input type="email" formControlName="email"></ion-input>
+          </ion-item>
+          <div class="field-error" *ngIf="form.get('email')?.invalid && form.get('email')?.touched">
+            Email invalide
+          </div>
+
+          <ion-item>
+            <ion-label position="floating">Mot de passe</ion-label>
+            <ion-input type="password" formControlName="password"></ion-input>
+          </ion-item>
+          <div class="field-error" *ngIf="form.get('password')?.invalid && form.get('password')?.touched">
+            Mot de passe requis (min 8 caractères)
+          </div>
+
+          <ion-item>
+            <ion-label position="floating">Confirmer le mot de passe</ion-label>
+            <ion-input type="password" formControlName="confirmPassword"></ion-input>
+          </ion-item>
+          <div class="field-error" *ngIf="form.get('confirmPassword')?.touched && form.get('password')?.value !== form.get('confirmPassword')?.value">
+            Les mots de passe ne correspondent pas
+          </div>
+
+          <ion-button expand="block" type="submit" [disabled]="isSubmitting || status !== 'valid' || form.invalid || form.get('password')?.value !== form.get('confirmPassword')?.value">
+            <ion-spinner *ngIf="isSubmitting" name="crescent" style="margin-right:8px"></ion-spinner>
+            Créer mon compte
+          </ion-button>
+        </form>
+      </div>
+    </ng-container>
+  </div>
+</ion-content>
+
+
+

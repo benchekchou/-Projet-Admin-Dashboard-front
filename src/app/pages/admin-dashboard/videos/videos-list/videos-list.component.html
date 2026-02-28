@@ -1,0 +1,100 @@
+﻿<ion-content>
+  <ion-refresher slot="fixed" (ionRefresh)="refresh($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <!-- Loading Spinner -->
+  <div *ngIf="isLoading" class="loading-container">
+    <ion-spinner name="crescent"></ion-spinner>
+    <p>Chargement des videos...</p>
+  </div>
+
+  <!-- Videos Cards -->
+  <div *ngIf="!isLoading" class="packs-container">
+    <div class="search-filter-container">
+      <div class="input-group" style="flex:1;">
+        <button
+          type="button"
+          class="btn btn-primary btn-wide"
+          style="margin-right:16px;"
+          (click)="createNewVideo()"
+          *ngIf="canManageMedia"
+        >
+          Nouvelle video
+        </button>
+        <input
+          #searchInput
+          type="search"
+          class="form-control"
+          placeholder="Rechercher une video..."
+          (keyup.enter)="search(searchInput.value)"
+          (input)="onSearchChange($event)"
+        />
+      </div>
+      <button type="button" class="btn btn-primary search-icon-btn" (click)="search(searchInput.value)">
+        <ion-icon name="search"></ion-icon>
+      </button>
+    </div>
+
+    <div class="readonly-banner" *ngIf="!canManageMedia">
+      <ion-chip color="medium" outline="true">Lecture seule</ion-chip>
+      <p>Vous pouvez consulter les videos mais seuls les roles autorises peuvent en ajouter ou les modifier.</p>
+    </div>
+
+    <div class="videos-grid">
+      <div class="video-card" *ngFor="let video of pagedVideos; trackBy: trackByVideoId">
+        <div class="thumb-wrapper">
+          <video *ngIf="video.videoUrl" [src]="video.videoUrl" muted playsinline preload="metadata"></video>
+          <div class="thumb-fallback" *ngIf="!video.videoUrl">
+            <ion-icon name="videocam-outline"></ion-icon>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="meta">
+            <div class="title" [title]="video.title">{{ video.title }}</div>
+            <div class="subtitle">Order Index : #{{ video.id }}</div>
+            <div class="date">Cree le : {{ formatDate(video.uploadDate) }}</div>
+          </div>
+          <div class="divider"></div>
+          <div class="actions">
+            <ion-button size="small" fill="solid" (click)="previewVideo(video)">
+              <ion-icon name="play-outline" slot="start"></ion-icon>
+              Preview
+            </ion-button>
+            <ion-button size="small" fill="solid" (click)="editVideo(video)" *ngIf="canManageMedia">
+              <ion-icon name="create" slot="start"></ion-icon>
+              Modifier
+            </ion-button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div *ngIf="videos.length === 0 && !isLoading" class="empty-state">
+      <ion-icon name="videocam-outline" size="large"></ion-icon>
+      <h3>Aucune video trouvee</h3>
+      <p>Commencez par creer votre premiere video</p>
+    </div>
+
+    <!-- Pagination Controls -->
+    <div class="pagination d-flex justify-content-between p-2">
+      <div class="page-controls">
+        <ion-button size="small" fill="outline" (click)="goToPage(1)" [disabled]="currentPage === 1">&laquo;</ion-button>
+        <ion-button size="small" fill="outline" (click)="goToPage(currentPage - 1)" [disabled]="currentPage === 1">&lsaquo;</ion-button>
+        <ng-container *ngFor="let p of getPages()">
+          <ion-button size="small" [fill]="p === currentPage ? 'solid' : 'outline'" (click)="goToPage(p)">{{ p }}</ion-button>
+        </ng-container>
+        <ion-button size="small" fill="outline" (click)="goToPage(currentPage + 1)" [disabled]="currentPage === totalPages">&rsaquo;</ion-button>
+        <ion-button size="small" fill="outline" (click)="goToPage(totalPages)" [disabled]="currentPage === totalPages">&raquo;</ion-button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <ion-toast
+    [isOpen]="!!toastMessage"
+    [message]="toastMessage"
+    [duration]="3000"
+    (didDismiss)="toastMessage = ''"
+  ></ion-toast>
+</ion-content>

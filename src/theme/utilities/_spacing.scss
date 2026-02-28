@@ -1,0 +1,14 @@
+@use '../variables' as vars;
+@use 'sass:map';
+
+@each $name, $size in vars.$app-spacing-scale {
+  .u-mt-#{$name} { margin-top: $size !important; }
+  .u-mb-#{$name} { margin-bottom: $size !important; }
+  .u-ml-#{$name} { margin-left: $size !important; }
+  .u-mr-#{$name} { margin-right: $size !important; }
+
+  .u-pt-#{$name} { padding-top: $size !important; }
+  .u-pb-#{$name} { padding-bottom: $size !important; }
+  .u-pl-#{$name} { padding-left: $size !important; }
+  .u-pr-#{$name} { padding-right: $size !important; }
+}

@@ -1,0 +1,171 @@
+<ion-content>
+  <ion-refresher slot="fixed" (ionRefresh)="refresh($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <section class="table-shell">
+    <header class="table-toolbar">
+      <div class="table-search rewards-filters">
+        <ion-icon name="search" aria-hidden="true"></ion-icon>
+        <input
+          type="search"
+          placeholder="Rechercher par utilisateur ou valeur..."
+          [(ngModel)]="searchTerm"
+          (input)="onSearchChange()"
+        />
+        <select class="table-filter" [(ngModel)]="selectedFilter" (change)="applyFilter()">
+          <option value="all">Tous les types</option>
+          <option value="nft">NFT</option>
+          <option value="boost">Boost</option>
+          <option value="early_access">Accès anticipé</option>
+        </select>
+      </div>
+
+      <ion-button
+        class="table-action-primary"
+        color="warning"
+        (click)="exportCSV()"
+        *ngIf="canManageRewards"
+      >
+        <ion-icon name="download" slot="start"></ion-icon>
+        Exporter CSV
+      </ion-button>
+    </header>
+
+    <div class="readonly-banner" *ngIf="!canManageRewards">
+      <ion-chip color="medium" outline="true">Lecture seule</ion-chip>
+      <p>Vous pouvez consulter les récompenses mais pas les exporter.</p>
+    </div>
+
+    <div *ngIf="isLoading" class="table-loading">
+      <ion-spinner name="crescent"></ion-spinner>
+      <p>Chargement des récompenses...</p>
+    </div>
+
+    <ng-container *ngIf="!isLoading && !errorMessage">
+      <div class="table-card">
+        <table class="app-table">
+          <thead>
+            <tr>
+              <th scope="col" (click)="onSort('id')" class="sortable is-center">
+                <span>ID</span>
+                <ion-icon [name]="getSortIcon('id')" aria-hidden="true"></ion-icon>
+              </th>
+              <th scope="col" (click)="onSort('userDisplayName')" class="sortable">
+                <span>Utilisateur</span>
+                <ion-icon [name]="getSortIcon('userDisplayName')" aria-hidden="true"></ion-icon>
+              </th>
+              <th scope="col" (click)="onSort('type')" class="sortable is-center">
+                <span>Type</span>
+                <ion-icon [name]="getSortIcon('type')" aria-hidden="true"></ion-icon>
+              </th>
+              <th scope="col" (click)="onSort('value')" class="sortable">
+                <span>Valeur</span>
+                <ion-icon [name]="getSortIcon('value')" aria-hidden="true"></ion-icon>
+              </th>
+              <th scope="col" (click)="onSort('claimed')" class="sortable is-center">
+                <span>Statut</span>
+                <ion-icon [name]="getSortIcon('claimed')" aria-hidden="true"></ion-icon>
+              </th>
+              <th scope="col" class="is-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let reward of pagedRewards">
+              <td class="is-center">{{ reward.id }}</td>
+              <td>
+                <div class="name-desc">
+                  <span class="name">{{ reward.userDisplayName }}</span>
+                  <span class="desc" *ngIf="reward.userEmail">{{ reward.userEmail }}</span>
+                </div>
+              </td>
+              <td class="is-center">
+                <ion-chip [color]="getRewardTypeColor(reward.type)" class="type-chip">
+                  {{ getRewardTypeLabel(reward.type) }}
+                </ion-chip>
+              </td>
+              <td>{{ reward.value }}</td>
+              <td class="is-center">
+                <ion-badge [color]="reward.claimed ? 'success' : 'warning'" class="status-badge">
+                {{ reward.claimed ? 'Réclamé' : 'En attente' }}
+                </ion-badge>
+              </td>
+              <td class="table-actions is-right">
+                <ion-button
+                  size="small"
+                  fill="outline"
+                  color="primary"
+                  (click)="viewReward(reward)"
+                  class="table-action-button"
+                >
+                  <ion-icon name="eye" slot="start"></ion-icon>
+                  Détails
+                </ion-button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <nav class="table-pagination" *ngIf="totalPages > 1" aria-label="Pagination récompenses">
+        <div class="page-controls">
+          <ion-button
+            size="small"
+            fill="outline"
+            (click)="goToFirstPage()"
+            [disabled]="currentPage === 1"
+          >
+            &laquo;
+          </ion-button>
+          <ion-button
+            size="small"
+            fill="outline"
+            (click)="goToPreviousPage()"
+            [disabled]="currentPage === 1"
+          >
+            &lsaquo;
+          </ion-button>
+
+          <ng-container *ngFor="let p of getPages()">
+            <ion-button
+              size="small"
+              [fill]="p === currentPage ? 'solid' : 'outline'"
+              (click)="goToPage(p)"
+            >
+              {{ p }}
+            </ion-button>
+          </ng-container>
+
+          <ion-button
+            size="small"
+            fill="outline"
+            (click)="goToNextPage()"
+            [disabled]="currentPage === totalPages"
+          >
+            &rsaquo;
+          </ion-button>
+          <ion-button
+            size="small"
+            fill="outline"
+            (click)="goToLastPage()"
+            [disabled]="currentPage === totalPages"
+          >
+            &raquo;
+          </ion-button>
+        </div>
+      </nav>
+
+      <div class="table-empty" *ngIf="pagedRewards.length === 0">
+        <ion-icon name="gift-outline" size="large"></ion-icon>
+        <h3>Aucune récompense trouvée</h3>
+        <p>Aucune récompense ne correspond aux critères de filtrage</p>
+      </div>
+    </ng-container>
+
+    <div class="table-empty" *ngIf="!isLoading && errorMessage">
+      <ion-icon name="alert-circle-outline" size="large"></ion-icon>
+      <h3>{{ errorMessage }}</h3>
+      <p>Veuillez réessayer plus tard.</p>
+    </div>
+  </section>
+</ion-content>

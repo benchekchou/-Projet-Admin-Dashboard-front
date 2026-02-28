@@ -1,0 +1,123 @@
+<ion-header>
+  <ion-toolbar class="modern-toolbar">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/admin/slots" color="dark">
+      </ion-back-button>
+    </ion-buttons>
+    <ion-title class="modern-title">{{ formTitle }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="form-container">
+    <ion-card class="form-card">
+      <ion-card-content>
+        <form [formGroup]="slotForm" (ngSubmit)="onSubmit()">
+          <ion-item class="form-item">
+            <ion-label position="stacked">Niveau</ion-label>
+            <ion-input type="number" formControlName="level"></ion-input>
+          </ion-item>
+
+          <ion-item class="form-item">
+            <ion-label position="stacked">Nom</ion-label>
+            <ion-input type="text" formControlName="name"></ion-input>
+          </ion-item>
+
+          <ion-item class="form-item">
+            <ion-label position="stacked">Image URL</ion-label>
+            <ion-input type="text" formControlName="image_url"></ion-input>
+          </ion-item>
+
+          <ion-item class="form-item">
+            <ion-label position="stacked">Uploader une image</ion-label>
+            <div class="upload-controls">
+              <input
+                #fileInput
+                type="file"
+                accept="image/*"
+                (change)="onFileSelected($event)"
+                hidden
+              />
+              <ion-button
+                type="button"
+                fill="outline"
+                (click)="onPickImage(fileInput)"
+                [disabled]="isUploadingImage || isSaving || isLoading"
+              >
+                Choisir une image
+              </ion-button>
+              <ion-spinner
+                *ngIf="isUploadingImage"
+                name="dots"
+                class="upload-spinner"
+              ></ion-spinner>
+              <span class="file-name" *ngIf="selectedFileName && !isUploadingImage">
+                {{ selectedFileName }}
+              </span>
+            </div>
+          </ion-item>
+          <p class="error-message" *ngIf="fileError">{{ fileError }}</p>
+
+          <div class="image-preview" *ngIf="imagePreview">
+            <img [src]="imagePreview" alt="Apercu du slot" />
+            <ion-button
+              type="button"
+              fill="clear"
+              color="danger"
+              size="small"
+              (click)="clearImage()"
+              [disabled]="isUploadingImage || isSaving || isLoading"
+            >
+              Supprimer l'image
+            </ion-button>
+          </div>
+
+          <ion-item class="form-item">
+            <ion-label>Actif</ion-label>
+            <ion-toggle formControlName="is_active"></ion-toggle>
+          </ion-item>
+
+          <ion-item class="form-item">
+            <ion-label>Vendable</ion-label>
+            <ion-toggle formControlName="is_sellable"></ion-toggle>
+          </ion-item>
+
+          <ion-item class="form-item">
+            <ion-label position="stacked">Prix de base (USD)</ion-label>
+            <ion-input type="number" formControlName="base_price_usd"></ion-input>
+          </ion-item>
+
+          <ion-item class="form-item">
+            <ion-label position="stacked">Type</ion-label>
+            <ion-input type="text" formControlName="type"></ion-input>
+          </ion-item>
+
+          <div class="form-actions">
+            <ion-button
+              type="button"
+              fill="outline"
+              (click)="onReset()"
+              [disabled]="isSaving || isLoading">
+              Reinitialiser
+            </ion-button>
+
+            <ion-button
+              type="submit"
+              color="primary"
+              [disabled]="slotForm.invalid || isSaving || isLoading">
+              {{ submitLabel }}
+            </ion-button>
+
+          </div>
+        </form>
+      </ion-card-content>
+    </ion-card>
+  </div>
+
+  <ion-toast
+    [isOpen]="!!toastMessage"
+    [message]="toastMessage"
+    [duration]="2500"
+    (didDismiss)="toastMessage = ''">
+  </ion-toast>
+</ion-content>

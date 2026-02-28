@@ -1,0 +1,205 @@
+<ion-header>
+  <ion-toolbar class="modern-toolbar">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/admin/users"></ion-back-button>
+    </ion-buttons>
+    <ion-title class="modern-title">D&eacute;tails utilisateur (ID : {{ id }})</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <ng-container *ngIf="!loading && !error; else loadingOrError">
+    <div class="container" *ngIf="user as detail">
+      <ion-card class="section">
+        <ion-card-header>
+          <ion-card-title>Informations g&eacute;n&eacute;rales</ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <div class="info-row"><span>Identifiant</span><span>{{ detail.id }}</span></div>
+          <div class="info-row"><span>Email</span><span>{{ detail.email }}</span></div>
+          <div class="info-row"><span>Email v&eacute;rifi&eacute;</span><span>{{ formatDate(detail.emailVerifiedAt) }}</span></div>
+          <div class="info-row"><span>Nom d'affichage</span><span>{{ detail.displayName || '?' }}</span></div>
+          <div class="info-row"><span>Pays</span><span>{{ detail.country || '?' }}</span></div>
+          <div class="info-row"><span>Bloqu&eacute;</span><span>{{ formatBoolean(detail.isBlock) }}</span></div>
+          <div class="info-row"><span>Cr&eacute;&eacute; le</span><span>{{ formatDate(detail.createdAt) }}</span></div>
+          <div class="info-row"><span>Mis &agrave; jour le</span><span>{{ formatDate(detail.updatedAt) }}</span></div>
+          <div class="info-row">
+            <span>Dernier processus bonus</span><span>{{ formatDate(detail.last_processus_bonus) }}</span>
+          </div>
+        </ion-card-content>
+      </ion-card>
+
+      <ion-card class="section">
+        <ion-card-header>
+          <ion-card-title>Wallets</ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <div class="table">
+            <div class="thead">
+              <div class="tr">
+                <div class="th">Adresse</div>
+                <div class="th small">Principal</div>
+                <div class="th medium">Cr&eacute;&eacute; le</div>
+              </div>
+            </div>
+            <div class="tbody">
+              <div class="tr" *ngFor="let wallet of detail.wallet; trackBy: trackByIndex">
+                <div class="td">{{ wallet.address }}</div>
+                <div class="td small">{{ formatBoolean(wallet.isPrimary) }}</div>
+                <div class="td medium">{{ formatDate(wallet.createdAt) }}</div>
+              </div>
+              <div class="empty" *ngIf="detail.wallet.length === 0">Aucun wallet enregistr&eacute;.</div>
+            </div>
+          </div>
+        </ion-card-content>
+      </ion-card>
+
+      <ion-card class="section">
+        <ion-card-header>
+          <ion-card-title>Achat de packs</ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <div class="table">
+            <div class="thead">
+              <div class="tr">
+                <div class="th small">ID achat</div>
+                <div class="th">Pack</div>
+                <div class="th small">Qt&eacute;</div>
+                <div class="th medium">Total (USD)</div>
+                <div class="th medium">Date d'achat</div>
+                <div class="th small">Utilis&eacute; pour r&eacute;compenses</div>
+              </div>
+            </div>
+            <div class="tbody">
+              <div class="tr" *ngFor="let purchase of detail.pack_purchases; trackBy: trackByIndex">
+                <div class="td small">{{ purchase.id }}</div>
+                <div class="td">
+                  <div class="pack-name">{{ purchase.packs?.name || 'Pack inconnu' }}</div>
+                  <div class="pack-meta">Type : {{ purchase.packs?.type || '?' }}</div>
+                  <div class="pack-meta">Description : {{ purchase.packs?.description || '?' }}</div>
+                  <div class="pack-contents" *ngIf="purchase.packs?.pack_contents?.length">
+                    <div class="pack-contents-title">Contenus :</div>
+                    <ul>
+                      <li *ngFor="let item of purchase.packs?.pack_contents; trackBy: trackByIndex">
+                        #{{ item.id }} - {{ item.item_type }} - R&eacute;f. {{ item.item_ref }} - Qt&eacute; {{ item.quantity }}
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+                <div class="td small">{{ purchase.quantity }}</div>
+                <div class="td medium">{{ purchase.total_usd }}</div>
+                <div class="td medium">{{ formatDate(purchase.purchased_at) }}</div>
+                <div class="td small">{{ purchase.used_in_rewards }}</div>
+              </div>
+              <div class="empty" *ngIf="detail.pack_purchases.length === 0">Aucun pack achet&eacute;.</div>
+            </div>
+          </div>
+        </ion-card-content>
+      </ion-card>
+
+      <ion-card class="section">
+        <ion-card-header>
+          <ion-card-title>Slots</ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <div class="table">
+            <div class="thead">
+              <div class="tr">
+                <div class="th small">ID</div>
+                <div class="th medium">Type slot</div>
+                <div class="th medium">Statut</div>
+                <div class="th medium">NFT li&eacute;</div>
+                <div class="th medium">Achat source</div>
+                <div class="th medium">Commande source</div>
+                <div class="th medium">Acquis le</div>
+              </div>
+            </div>
+            <div class="tbody">
+              <div class="tr" *ngFor="let slot of detail.user_slots; trackBy: trackByIndex">
+                <div class="td small">{{ slot.id }}</div>
+                <div class="td medium">{{ slot.slot_type_id }}</div>
+                <div class="td medium">{{ slot.status }}</div>
+                <div class="td medium">{{ slot.bound_nft_id || '?' }}</div>
+                <div class="td medium">{{ slot.source_purchase_id || '?' }}</div>
+                <div class="td medium">{{ slot.source_ordre_id || '?' }}</div>
+                <div class="td medium">{{ formatDate(slot.acquired_at) }}</div>
+              </div>
+              <div class="empty" *ngIf="detail.user_slots.length === 0">Aucun slot.</div>
+            </div>
+          </div>
+        </ion-card-content>
+      </ion-card>
+
+      <ion-card class="section">
+        <ion-card-header>
+          <ion-card-title>R&eacute;compenses</ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <div class="table">
+            <div class="thead">
+              <div class="tr">
+                <div class="th small">ID</div>
+                <div class="th">Type</div>
+                <div class="th">Valeur</div>
+                <div class="th small">R&eacute;clam&eacute;e</div>
+                <div class="th medium">G&eacute;n&eacute;r&eacute;e le</div>
+                <div class="th medium">Mise &agrave; jour le</div>
+              </div>
+            </div>
+            <div class="tbody">
+              <div class="tr" *ngFor="let reward of detail.user_rewards; trackBy: trackByIndex">
+                <div class="td small">{{ reward.id }}</div>
+                <div class="td">{{ reward.reward_type }}</div>
+                <div class="td">{{ reward.reward_value }}</div>
+                <div class="td small">{{ formatBoolean(reward.claimed) }}</div>
+                <div class="td medium">{{ formatDate(reward.generated_at) }}</div>
+                <div class="td medium">{{ formatDate(reward.updated_at) }}</div>
+              </div>
+              <div class="empty" *ngIf="detail.user_rewards.length === 0">Aucune r&eacute;compense.</div>
+            </div>
+          </div>
+        </ion-card-content>
+      </ion-card>
+
+      <ion-card class="section">
+        <ion-card-header>
+          <ion-card-title>NFTs</ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <div class="table">
+            <div class="thead">
+              <div class="tr">
+                <div class="th small">ID</div>
+                <div class="th medium">Raret&eacute;</div>
+                <div class="th small">Niveau</div>
+                <div class="th medium">Token</div>
+                <div class="th medium">Contrat</div>
+                <div class="th small">R&eacute;seau</div>
+                <div class="th">Metadata URI</div>
+              </div>
+            </div>
+            <div class="tbody">
+              <div class="tr" *ngFor="let nft of detail.nfts; trackBy: trackByIndex">
+                <div class="td small">{{ nft.id }}</div>
+                <div class="td medium">{{ nft.rarity }}</div>
+                <div class="td small">{{ nft.level }}</div>
+                <div class="td medium">{{ nft.tokenId }}</div>
+                <div class="td medium">{{ nft.contract }}</div>
+                <div class="td small">{{ nft.chainId }}</div>
+                <div class="td">{{ nft.metadataUri || '-' }}</div>
+              </div>
+              <div class="empty" *ngIf="detail.nfts.length === 0">Aucun NFT.</div>
+            </div>
+          </div>
+        </ion-card-content>
+      </ion-card>
+    </div>
+  </ng-container>
+
+  <ng-template #loadingOrError>
+    <div class="state">
+      <ion-spinner *ngIf="loading"></ion-spinner>
+      <div class="error" *ngIf="error">{{ error }}</div>
+    </div>
+  </ng-template>
+</ion-content>

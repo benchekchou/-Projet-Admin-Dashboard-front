@@ -1,0 +1,28 @@
+:host {
+  display: block;
+}
+
+
+.readonly-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 1rem 1.5rem;
+  padding: 0.9rem 1rem;
+  border-radius: 12px;
+  background: rgba(20, 20, 20, 0.6);
+  border: 1px solid rgba(231, 191, 135, 0.25);
+  color: rgba(248, 250, 252, 0.75);
+
+  ion-chip {
+    --background: transparent;
+    --color: rgba(231, 191, 135, 0.9);
+    --border-color: rgba(231, 191, 135, 0.45);
+  }
+
+  p {
+    margin: 0;
+    font-size: 0.9rem;
+  }
+}
+

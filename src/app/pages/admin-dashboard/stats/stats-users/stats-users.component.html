@@ -1,0 +1,192 @@
+<ion-header>
+  <ion-toolbar color="dark" class="modern-toolbar">
+    <ion-title class="modern-title">
+      <ion-icon name="person-circle-outline" class="title-icon"></ion-icon>
+      Statistiques Utilisateurs
+    </ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="exportToCSV()" fill="clear">
+        <ion-icon name="download-outline" slot="icon-only"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="users-stats-content">
+  <!-- Search and Filters Section -->
+  <div class="search-filter-container">
+    <div class="search-box">
+      <ion-searchbar 
+        [value]="searchTerm"
+        (ionInput)="onSearchChange($event)"
+        placeholder="Rechercher un utilisateur..."
+        class="custom-searchbar">
+      </ion-searchbar>
+    </div>
+    
+    <div class="filter-buttons">
+      <ion-button 
+        fill="solid" 
+        [color]="selectedFilter === 'all' ? 'primary' : 'medium'"
+        (click)="filterUsers('all')"
+        size="small">
+        Tous
+      </ion-button>
+      <ion-button 
+        fill="solid"
+        [color]="selectedFilter === 'top_buyers' ? 'primary' : 'medium'"
+        (click)="filterUsers('top_buyers')"
+        size="small">
+        <ion-icon name="trophy-outline" slot="start"></ion-icon>
+        Top Acheteurs
+      </ion-button>
+      <ion-button 
+        fill="solid"
+        [color]="selectedFilter === 'early_access' ? 'primary' : 'medium'"
+        (click)="filterUsers('early_access')"
+        size="small">
+        <ion-icon name="star-outline" slot="start"></ion-icon>
+        Early Access
+      </ion-button>
+      <ion-button 
+        fill="solid"
+        [color]="selectedFilter === 'vip' ? 'primary' : 'medium'"
+        (click)="filterUsers('vip')"
+        size="small">
+        VIP
+      </ion-button>
+      <ion-button 
+        fill="solid"
+        [color]="selectedFilter === 'recent' ? 'primary' : 'medium'"
+        (click)="filterUsers('recent')"
+        size="small">
+        <ion-icon name="time-outline" slot="start"></ion-icon>
+        Récents
+      </ion-button>
+    </div>
+  </div>
+
+  <!-- Stats Summary Cards -->
+  <div class="stats-summary">
+    <div class="summary-card">
+      <div class="card-content">
+        <div class="card-icon">
+          <ion-icon name="person-circle-outline"></ion-icon>
+        </div>
+        <div class="card-info">
+          <h3>{{ totalUsers }}</h3>
+          <p>Utilisateurs Total</p>
+        </div>
+      </div>
+    </div>
+    
+    <div class="summary-card">
+      <div class="card-content">
+        <div class="card-icon">
+          <ion-icon name="trophy-outline"></ion-icon>
+        </div>
+        <div class="card-info">
+          <h3>{{ totalPacksSold }}</h3>
+          <p>Packs Vendus</p>
+        </div>
+      </div>
+    </div>
+    
+    <div class="summary-card">
+      <div class="card-content">
+        <div class="card-icon">
+          <ion-icon name="star-outline"></ion-icon>
+        </div>
+        <div class="card-info">
+          <h3>{{ formatCurrency(totalRevenue) }}</h3>
+          <p>Revenus Total</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Users Table -->
+  <div class="table-container">
+    <div class="table-header">
+      <h2>Liste des Utilisateurs ({{ filteredUsers.length }})</h2>
+    </div>
+    
+    <div class="table-wrapper" *ngIf="filteredUsers.length > 0">
+      <table class="users-table">
+        <thead>
+          <tr>
+            <th>Utilisateur</th>
+            <th>Packs Achetés</th>
+            <th>Slots</th>
+            <th>NFTs</th>
+            <th>Accès</th>
+            <th>Dépenses</th>
+            <th>Dernière Activité</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let user of filteredUsers; trackBy: trackByUserId" class="user-row">
+            <td class="user-info">
+              <div class="user-avatar">
+                <ion-icon name="person-circle-outline"></ion-icon>
+              </div>
+              <div class="user-details">
+                <div class="user-name">{{ user.userName }}</div>
+                <div class="user-email">{{ user.email }}</div>
+              </div>
+            </td>
+            <td class="metric-cell">
+              <span class="metric-value">{{ user.packsBought }}</span>
+            </td>
+            <td class="metric-cell">
+              <span class="metric-value">{{ user.slotsOwned }}</span>
+            </td>
+            <td class="metric-cell">
+              <span class="metric-value">{{ user.nftsOwned }}</span>
+            </td>
+            <td class="access-cell">
+              <ion-badge [color]="getAccessColor(user.access)" class="access-badge">
+                {{ user.access }}
+              </ion-badge>
+            </td>
+            <td class="currency-cell">
+              <span class="currency-value">{{ formatCurrency(user.totalSpent) }}</span>
+            </td>
+            <td class="date-cell">
+              <span class="date-value">{{ formatDate(user.lastActive) }}</span>
+            </td>
+            <td class="actions-cell">
+              <ion-button 
+                fill="clear" 
+                size="small"
+                (click)="viewUserDetails(user)"
+                class="action-button">
+                <ion-icon name="eye-outline" slot="icon-only"></ion-icon>
+              </ion-button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Empty State -->
+    <div class="empty-state" *ngIf="filteredUsers.length === 0">
+      <ion-icon name="person-circle-outline"></ion-icon>
+      <h3>Aucun utilisateur trouvé</h3>
+      <p>Essayez de modifier vos critères de recherche ou de filtrage.</p>
+    </div>
+  </div>
+
+  <!-- Back Navigation -->
+  <div class="navigation-section">
+    <ion-button 
+      fill="outline" 
+      color="medium" 
+      routerLink="/admin-dashboard/stats-overview"
+      class="back-button">
+      <ion-icon name="arrow-back-outline" slot="start"></ion-icon>
+      Retour aux Statistiques
+    </ion-button>
+  </div>
+</ion-content>

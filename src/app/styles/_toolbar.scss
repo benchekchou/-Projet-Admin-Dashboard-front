@@ -1,0 +1,24 @@
+@use '../../theme/variables' as vars;
+@use '../../theme/mixins' as mixins;
+
+@mixin modern-toolbar {
+  --background: #{vars.$color-elevated};
+  --color: #{vars.$color-primary};
+  --border-color: #{vars.$color-border};
+  border-bottom: 1px solid vars.$color-border;
+  backdrop-filter: blur(10px);
+  box-shadow: vars.$box-shadow-soft;
+
+  ion-title {
+    @include mixins.heading-style(1.2rem, vars.$font-weight-semibold);
+  }
+
+  ion-back-button,
+  ion-button {
+    color: vars.$color-primary;
+  }
+}
+
+.modern-toolbar {
+  @include modern-toolbar;
+}

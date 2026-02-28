@@ -1,0 +1,27 @@
+.confirm-dialog-content {
+  text-align: center;
+  padding: 20px 0;
+}
+
+.confirm-dialog-icon {
+  font-size: 48px;
+  color: var(--ion-color-medium);
+  margin-bottom: 16px;
+}
+
+.confirm-dialog-message {
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--ion-color-dark);
+  margin: 0;
+}
+
+.confirm-dialog-actions {
+  display: flex;
+  gap: 12px;
+  padding: 12px;
+
+  ion-button {
+    flex: 1;
+  }
+}

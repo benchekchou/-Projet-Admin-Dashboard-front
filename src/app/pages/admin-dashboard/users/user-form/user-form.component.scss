@@ -1,0 +1,84 @@
+/* Container spacing */
+ion-content {
+  --background: transparent;
+  padding: 16px;
+}
+
+/* Card look & feel */
+ion-card {
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(231, 191, 135, 0.2);
+  border-radius: 12px;
+  backdrop-filter: blur(12px);
+}
+
+ion-card-content {
+  padding: 16px;
+}
+
+/* Typography */
+ion-title {
+  font-weight: 700;
+}
+
+ion-label {
+  color: #e7bf87 !important;
+  font-weight: 600;
+}
+
+/* Inputs */
+ion-item {
+  --background: transparent;
+  --border-color: rgba(231, 191, 135, 0.2);
+  --highlight-color-focused: #e7bf87;
+  --highlight-color-valid: #e7bf87;
+  --highlight-color-invalid: #e53935;
+  border-radius: 10px;
+  /* Make form rows more compact */
+  --padding-start: 8px;
+  --inner-padding-end: 8px;
+  --min-height: 44px;
+}
+
+ion-input,
+ion-select {
+  --color: #ffffff;
+  /* Compact input text */
+  --padding-top: 6px;
+  --padding-bottom: 6px;
+  font-size: 14px;
+}
+
+/* Buttons */
+ion-button[color='primary'] {
+  --background: linear-gradient(135deg, #e7bf87 0%, #cd7f32 100%);
+  --background-focused: linear-gradient(135deg, #f2cc9b 0%, #d48a3f 100%);
+  --color: #1a1a1a;
+  font-weight: 700;
+  border-radius: 10px;
+}
+
+ion-button[fill='outline'] {
+  --border-color: rgba(231, 191, 135, 0.6);
+  --color: #e7bf87;
+  border-radius: 10px;
+}
+
+/* Validation message */
+.error-text {
+  color: #e53935;
+  margin: 6px 16px 0;
+  font-size: 13px;
+}
+
+/* Small layout enhancements */
+form {
+  display: block;
+}
+
+.actions-row {
+  display: flex;
+  gap: 12px;
+  margin-top: 16px;
+}
+

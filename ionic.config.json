@@ -1,0 +1,7 @@
+{
+  "name": "dashboardAdmin",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular-standalone"
+}

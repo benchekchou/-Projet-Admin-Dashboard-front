@@ -1,0 +1,170 @@
+<ion-content>
+  <ion-refresher slot="fixed" (ionRefresh)="refresh($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <section class="table-shell">
+    <header class="table-toolbar">
+      <div class="table-search">
+        <ion-icon name="search" aria-hidden="true"></ion-icon>
+        <input
+          #searchInput
+          type="search"
+          placeholder="Rechercher par email, nom, pays..."
+          (keyup.enter)="search(searchInput.value)"
+          (input)="onSearchChange($event)"
+        />
+        <button
+          type="button"
+          class="search-trigger"
+          (click)="search(searchInput.value)"
+          aria-label="Lancer la recherche"
+        >
+          Rechercher
+        </button>
+      </div>
+
+      <ion-button *ngIf="canCreateAdmin" class="table-action-primary" color="warning" (click)="toAdminList()">
+        <ion-icon name="people" slot="start"></ion-icon>
+        Afficher les administrateurs
+      </ion-button>
+    </header>
+
+    <div *ngIf="isLoading" class="table-loading">
+      <ion-spinner name="crescent"></ion-spinner>
+      <p>Chargement des utilisateurs...</p>
+    </div>
+
+    <ng-container *ngIf="!isLoading">
+      <div class="table-card">
+        <table class="app-table">
+          <thead>
+            <tr>
+              <th scope="col" (click)="onSort('email')" class="sortable">
+                <span>Email</span>
+                <ion-icon [name]="getSortIcon('email')" aria-hidden="true"></ion-icon>
+              </th>
+              <th scope="col" (click)="onSort('displayName')" class="sortable">
+                <span>Nom affiché</span>
+                <ion-icon [name]="getSortIcon('displayName')" aria-hidden="true"></ion-icon>
+              </th>
+              <th scope="col" (click)="onSort('country')" class="sortable">
+                <span>Pays</span>
+                <ion-icon [name]="getSortIcon('country')" aria-hidden="true"></ion-icon>
+              </th>
+              <th scope="col" (click)="onSort('emailVerifiedAt')" class="sortable is-center">
+                <span>Statut</span>
+                <ion-icon [name]="getSortIcon('emailVerifiedAt')" aria-hidden="true"></ion-icon>
+              </th>
+              <th scope="col" (click)="onSort('createdAt')" class="sortable is-center">
+                <span>Inscrit le</span>
+                <ion-icon [name]="getSortIcon('createdAt')" aria-hidden="true"></ion-icon>
+              </th>
+              <th scope="col" (click)="onSort('last_processus_bonus')" class="sortable is-center">
+                <span>Dernier bonus</span>
+                <ion-icon [name]="getSortIcon('last_processus_bonus')" aria-hidden="true"></ion-icon>
+              </th>
+              <th scope="col" class="is-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let user of pagedUsers">
+              <td>
+                <div class="name-desc">
+                  <span class="name">{{ user.email }}</span>
+                </div>
+              </td>
+              <td>{{ user.displayName }}</td>
+              <td>{{ user.country }}</td>
+              <td class="is-center">
+                <ion-badge [color]="getUserStatusColor(user)" class="status-badge">
+                  {{ getUserStatus(user) }}
+                </ion-badge>
+              </td>
+              <td class="is-center">{{ user.createdAt | date : 'dd/MM/yyyy' }}</td>
+              <td class="is-center">
+                {{ user.last_processus_bonus ? (user.last_processus_bonus | date : 'dd/MM/yyyy') : 'N/A' }}
+              </td>
+              <td class="table-actions is-right">
+                <ion-button
+                  size="small"
+                  fill="outline"
+                  color="primary"
+                  (click)="viewUser(user)"
+                  class="table-action-button"
+                >
+                  <ion-icon name="eye" slot="start"></ion-icon>
+                  Détails
+                </ion-button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <nav class="table-pagination" aria-label="Pagination utilisateurs">
+        <div class="page-controls">
+          <ion-button
+            size="small"
+            fill="outline"
+            (click)="goToPage(1)"
+            [disabled]="currentPage === 1"
+          >
+            &laquo;
+          </ion-button>
+          <ion-button
+            size="small"
+            fill="outline"
+            (click)="goToPage(currentPage - 1)"
+            [disabled]="currentPage === 1"
+          >
+            &lsaquo;
+          </ion-button>
+
+          <ng-container *ngFor="let p of getPages()">
+            <ion-button
+              size="small"
+              [fill]="p === currentPage ? 'solid' : 'outline'"
+              (click)="goToPage(p)"
+            >
+              {{ p }}
+            </ion-button>
+          </ng-container>
+
+          <ion-button
+            size="small"
+            fill="outline"
+            (click)="goToPage(currentPage + 1)"
+            [disabled]="currentPage === totalPages"
+          >
+            &rsaquo;
+          </ion-button>
+          <ion-button
+            size="small"
+            fill="outline"
+            (click)="goToPage(totalPages)"
+            [disabled]="currentPage === totalPages"
+          >
+            &raquo;
+          </ion-button>
+        </div>
+      </nav>
+      <div class="table-empty" *ngIf="pagedUsers.length === 0">
+        <ion-icon name="cube-outline" size="large"></ion-icon>
+        <h3>Aucun utilisateur trouvé</h3>
+        <p>Aucun utilisateur ne correspond à votre recherche.</p>
+      </div>
+    </ng-container>
+
+    <div *ngIf="showAdminList" class="admin-list">
+      <app-user-list-admin></app-user-list-admin>
+    </div>
+
+    <ion-toast
+      [isOpen]="!!toastMessage"
+      [message]="toastMessage"
+      [duration]="3000"
+      (didDismiss)="toastMessage = ''"
+    ></ion-toast>
+  </section>
+</ion-content>

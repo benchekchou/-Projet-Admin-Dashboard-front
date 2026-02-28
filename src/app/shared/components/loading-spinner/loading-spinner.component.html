@@ -1,0 +1,6 @@
+<div class="loading-container" [class.overlay]="overlay" [attr.data-size]="size">
+  <div class="spinner-wrapper">
+    <ion-spinner [name]="'crescent'" [color]="color"></ion-spinner>
+    <p class="loading-message" *ngIf="message">{{ message }}</p>
+  </div>
+</div>

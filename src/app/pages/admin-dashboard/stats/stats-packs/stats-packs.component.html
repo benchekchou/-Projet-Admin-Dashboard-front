@@ -1,0 +1,319 @@
+<ion-header>
+  <ion-toolbar color="black" class="modern-toolbar">
+    <ion-title class="modern-title">Statistiques des Packs</ion-title>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/admin/stats">
+             <div class="insight-details">
+                  <div class="insight-label">Meilleure Conversion</div>
+                  <div class="insight-value">{{ getBestConversion()?.packName || 'N/A' }}</div>
+                  <div class="insight-metric">{{ getBestConversion() ? getBestConversion()!.conversionRate.toFixed(1) : '0' }}%</div>
+                </div>ass="insight-details">
+                  <div class="insight-label">Plus Rentable</div>
+                  <div class="insight-value">{{ getHighestRevenue()?.packName || 'N/A' }}</div>
+                  <div class="insight-metric">{{ getHighestRevenue() ? formatCurrency(getHighestRevenue()!.totalRevenue) : '0 €' }}</div>
+    
+                  <div class="insight-label">Meilleur Vendeur</div>
+                  <div class="insight-value">{{ getBestPerformer()?.packName || 'N/A' }}</div>
+                  <div class="insight-metric">{{ getBestPerformer() ? formatNumber(getBestPerformer()!.totalSold) : '0' }} vendus</div>
+              
+              </ion-back-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <ion-refresher slot="fixed" (ionRefresh)="refresh($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <div class="stats-container">
+    
+    <!-- Loading State -->
+    <div class="loading-container" *ngIf="isLoading">
+      <ion-spinner></ion-spinner>
+      <p>Chargement des statistiques des packs...</p>
+    </div>
+
+    <!-- Summary Cards -->
+    <ion-grid class="summary-grid" *ngIf="!isLoading">
+      <ion-row>
+        <ion-col size="12" size-md="3">
+          <ion-card class="summary-card total-packs">
+            <ion-card-content>
+              <div class="summary-content">
+                <ion-icon name="cube-outline" class="summary-icon"></ion-icon>
+                <div class="summary-details">
+                  <div class="summary-value">{{ getTotalPacks() }}</div>
+                  <div class="summary-label">Total Packs</div>
+                </div>
+              </div>
+            </ion-card-content>
+          </ion-card>
+        </ion-col>
+        <ion-col size="12" size-md="3">
+          <ion-card class="summary-card total-sold">
+            <ion-card-content>
+              <div class="summary-content">
+                <ion-icon name="storefront-outline" class="summary-icon"></ion-icon>
+                <div class="summary-details">
+                  <div class="summary-value">{{ getTotalSold() }}</div>
+                  <div class="summary-label">Packs Vendus</div>
+                </div>
+              </div>
+            </ion-card-content>
+          </ion-card>
+        </ion-col>
+        <ion-col size="12" size-md="3">
+          <ion-card class="summary-card total-revenue">
+            <ion-card-content>
+              <div class="summary-content">
+                <ion-icon name="wallet-outline" class="summary-icon"></ion-icon>
+                <div class="summary-details">
+                  <div class="summary-value">{{ formatCurrency(getTotalRevenue()) }}</div>
+                  <div class="summary-label">Revenus Total</div>
+                </div>
+              </div>
+            </ion-card-content>
+          </ion-card>
+        </ion-col>
+        <ion-col size="12" size-md="3">
+          <ion-card class="summary-card avg-price">
+            <ion-card-content>
+              <div class="summary-content">
+                <ion-icon name="trending-up-outline" class="summary-icon"></ion-icon>
+                <div class="summary-details">
+                  <div class="summary-value">{{ formatCurrency(getAveragePrice()) }}</div>
+                  <div class="summary-label">Prix Moyen</div>
+                </div>
+              </div>
+            </ion-card-content>
+          </ion-card>
+        </ion-col>
+      </ion-row>
+    </ion-grid>
+
+    <!-- Filter and Search -->
+    <div class="search-filter-container" *ngIf="!isLoading">
+      <div class="input-group">
+        <input 
+          type="text" 
+          class="form-control" 
+          placeholder="Rechercher un pack..." 
+          [(ngModel)]="searchTerm"
+          (input)="filterPacks()"
+        />
+        <select class="form-control filter-select" [(ngModel)]="selectedStatus" (change)="filterPacks()">
+          <option value="all">Tous les statuts</option>
+          <option value="active">Actif</option>
+          <option value="inactive">Inactif</option>
+        </select>
+        <button type="button" class="btn btn-primary" (click)="filterPacks()">
+          <ion-icon name="funnel"></ion-icon>
+          Filtrer
+        </button>
+      </div>
+    </div>
+
+    <!-- Packs Stats Table -->
+    <div class="table-wrapper" *ngIf="!isLoading">
+      <table class="packs-table">
+        <thead>
+          <tr>
+            <th scope="col">
+              <ion-button 
+                fill="clear" 
+                (click)="sortBy('packName')" 
+                class="sort-button"
+              >
+                Nom du Pack
+                <ion-icon 
+                  [name]="getSortIcon('packName')" 
+                  slot="end"
+                ></ion-icon>
+              </ion-button>
+            </th>
+            <th scope="col">
+              <ion-button 
+                fill="clear" 
+                (click)="sortBy('packType')" 
+                class="sort-button"
+              >
+                Type
+                <ion-icon 
+                  [name]="getSortIcon('packType')" 
+                  slot="end"
+                ></ion-icon>
+              </ion-button>
+            </th>
+            
+            <th scope="col">
+              <ion-button 
+                fill="clear" 
+                (click)="sortBy('totalSold')" 
+                class="sort-button"
+              >
+                Vendus
+                <ion-icon 
+                  [name]="getSortIcon('totalSold')" 
+                  slot="end"
+                ></ion-icon>
+              </ion-button>
+            </th>
+            <th scope="col">
+              <ion-button 
+                fill="clear" 
+                (click)="sortBy('totalRevenue')" 
+                class="sort-button"
+              >
+                Revenus
+                <ion-icon 
+                  [name]="getSortIcon('totalRevenue')" 
+                  slot="end"
+                ></ion-icon>
+              </ion-button>
+            </th>
+            <th scope="col">Prix Moyen</th>
+            <th scope="col">Taux Conv.</th>
+            <th scope="col">Statut</th>
+            <th scope="col">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let pack of filteredPacks">
+            <td class="pack-name-cell">
+              <div class="pack-info">
+                <div class="pack-icon">
+                  <ion-icon [name]="getPackIcon(pack.packType)"></ion-icon>
+                </div>
+                <div class="pack-details">
+                  <div class="pack-name">{{ pack.packName }}</div>
+                  <div class="pack-id">ID: {{ pack.packId }}</div>
+                </div>
+              </div>
+            </td>
+            <td>
+              <ion-chip [color]="getPackTypeColor(pack.packType)">
+                {{ pack.packType }}
+              </ion-chip>
+            </td>
+            <td class="number-cell">
+              <div class="stat-value">{{ formatNumber(pack.totalSold) }}</div>
+              <div class="stat-change" [class.positive]="(pack.salesGrowth || 0) > 0" [class.negative]="(pack.salesGrowth || 0) < 0">
+                {{ (pack.salesGrowth || 0) > 0 ? '+' : '' }}{{ pack.salesGrowth || 0 }}%
+              </div>
+            </td>
+            <td class="number-cell">
+              <div class="stat-value">{{ formatCurrency(pack.totalRevenue) }}</div>
+            </td>
+            <td class="number-cell">
+              <div class="stat-value">{{ formatCurrency(pack.averagePrice) }}</div>
+            </td>
+            <td class="number-cell">
+              <div class="stat-value">{{ pack.conversionRate.toFixed(1) }}%</div>
+              <div class="conversion-bar">
+                <div class="conversion-fill" [style.width.%]="pack.conversionRate"></div>
+              </div>
+            </td>
+            <td>
+              <ion-badge [color]="getStatusColor(pack.isActive ?? false)">
+                {{ pack.isActive ? 'Actif' : 'Inactif' }}
+              </ion-badge>
+            </td>
+            <td class="actions">
+              <ion-button size="small" fill="clear" color="primary" (click)="viewPackDetails(pack)">
+                <ion-icon name="eye" slot="start"></ion-icon>
+                Détails
+              </ion-button>
+              <ion-button size="small" fill="clear" color="warning" (click)="editPack(pack)">
+                <ion-icon name="create"></ion-icon>
+              </ion-button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Performance Insights -->
+    <div class="insights-section" *ngIf="!isLoading && filteredPacks.length > 0">
+      <h3 class="section-title">Analyses de Performance</h3>
+      <ion-grid>
+        <ion-row>
+          <ion-col size="12" size-md="4">
+            <ion-card class="insight-card best-performer">
+              <ion-card-content>
+                <div class="insight-content">
+                  <ion-icon name="trophy-outline" class="insight-icon"></ion-icon>
+                  <div class="insight-details">
+                    <div class="insight-label">Meilleur Vendeur</div>
+                    <div class="insight-value">{{ getBestPerformer()?.packName || 'N/A' }}</div>
+                    <div class="insight-metric">{{ formatNumber(getBestPerformer()?.totalSold || 0) }} vendus</div>
+                  </div>
+                </div>
+              </ion-card-content>
+            </ion-card>
+          </ion-col>
+          <ion-col size="12" size-md="4">
+            <ion-card class="insight-card highest-revenue">
+              <ion-card-content>
+                <div class="insight-content">
+                  <ion-icon name="cash-outline" class="insight-icon"></ion-icon>
+                  <div class="insight-details">
+                    <div class="insight-label">Plus Rentable</div>
+                    <div class="insight-value">{{ getHighestRevenue()?.packName || 'N/A' }}</div>
+                    <div class="insight-metric">{{ formatCurrency(getHighestRevenue()?.totalRevenue || 0) }}</div>
+                  </div>
+                </div>
+              </ion-card-content>
+            </ion-card>
+          </ion-col>
+          <ion-col size="12" size-md="4">
+            <ion-card class="insight-card best-conversion">
+              <ion-card-content>
+                <div class="insight-content">
+                  <ion-icon name="trending-up-outline" class="insight-icon"></ion-icon>
+                  <div class="insight-details">
+                    <div class="insight-label">Meilleure Conversion</div>
+                    <div class="insight-value">{{ getBestConversion()?.packName || 'N/A' }}</div>
+                    <div class="insight-metric">{{ getBestConversion() ? getBestConversion()!.conversionRate.toFixed(1) + '%' : '0%' }}</div>
+                  </div>
+                </div>
+              </ion-card-content>
+            </ion-card>
+          </ion-col>
+        </ion-row>
+      </ion-grid>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="quick-actions" *ngIf="!isLoading">
+      <h3 class="section-title">Actions Rapides</h3>
+      <div class="actions-grid">
+        <ion-button fill="outline" class="action-button" (click)="exportData()">
+          <ion-icon name="download-outline" slot="start"></ion-icon>
+          Exporter CSV
+        </ion-button>
+        <ion-button fill="outline" class="action-button" (click)="refreshData()">
+          <ion-icon name="refresh-outline" slot="start"></ion-icon>
+          Actualiser
+        </ion-button>
+        <ion-button fill="outline" class="action-button" routerLink="/admin/packs">
+          <ion-icon name="settings-outline" slot="start"></ion-icon>
+          Gérer les Packs
+        </ion-button>
+        <ion-button fill="outline" class="action-button" routerLink="/admin/stats">
+          <ion-icon name="arrow-back-outline" slot="start"></ion-icon>
+          Retour Aperçu
+        </ion-button>
+      </div>
+    </div>
+
+    <!-- Empty State -->
+    <div class="empty-state" *ngIf="!isLoading && filteredPacks.length === 0">
+      <ion-icon name="cube-outline" size="large"></ion-icon>
+      <h3>Aucun pack trouvé</h3>
+      <p *ngIf="searchTerm || selectedStatus !== 'all'">Aucun pack ne correspond aux critères de filtrage</p>
+      <p *ngIf="!searchTerm && selectedStatus === 'all'">Aucun pack disponible pour le moment</p>
+    </div>
+
+  </div>
+</ion-content>

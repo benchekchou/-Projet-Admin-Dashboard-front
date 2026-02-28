@@ -1,0 +1,16 @@
+@use '../variables' as vars;
+
+.u-text-heading {
+  font-family: vars.$font-family-heading;
+  font-weight: vars.$font-weight-semibold;
+  color: vars.$color-primary;
+}
+
+.u-text-muted {
+  color: vars.$color-text-muted;
+}
+
+.u-text-uppercase {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}

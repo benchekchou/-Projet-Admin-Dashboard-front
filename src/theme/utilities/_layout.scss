@@ -1,0 +1,16 @@
+@use '../mixins' as mixins;
+
+.u-flex-center {
+  @include mixins.flex-center();
+}
+
+.u-flex-column {
+  display: flex;
+  flex-direction: column;
+}
+
+.u-grid-two-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
+}

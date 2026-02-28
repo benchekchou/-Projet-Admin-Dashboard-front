@@ -1,0 +1,12 @@
+<app-generic-table
+  [items]="packs"
+  [columns]="[
+    { key: 'name', label: 'Nom', sortable: true },
+    { key: 'type', label: 'Type', sortable: true },
+    { key: 'price_usd', label: 'Prix (USD)', sortable: true },
+    { key: 'created_at', label: 'Créé le', sortable: true }
+  ]"
+  [isLoading]="isLoading"
+  loadingMessage="Chargement des packs..."
+  (action)="handleAction($event)"
+></app-generic-table>

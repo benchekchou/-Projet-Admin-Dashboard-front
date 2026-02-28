@@ -1,0 +1,132 @@
+﻿<ion-header>
+  <ion-toolbar class="modern-toolbar">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/admin/users"></ion-back-button>
+    </ion-buttons>
+    <ion-title class="modern-title">Journal administrateur &ndash; {{ adminDisplayName }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <ion-refresher slot="fixed" (ionRefresh)="refresh($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <section class="table-shell">
+    <header class="table-toolbar">
+      <div class="table-search">
+        <ion-icon name="search-outline" aria-hidden="true"></ion-icon>
+        <input
+          #searchInput
+          type="search"
+          placeholder="Rechercher un log..."
+          (keyup.enter)="search(searchInput.value)"
+          (input)="onSearchChange($event)"
+        />
+        <button
+          type="button"
+          class="search-trigger"
+          (click)="search(searchInput.value)"
+          aria-label="Lancer la recherche"
+        >
+          Rechercher
+        </button>
+      </div>
+    </header>
+
+    <div *ngIf="isLoading" class="table-loading">
+      <ion-spinner name="crescent"></ion-spinner>
+      <p>Chargement des logs...</p>
+    </div>
+
+    <ng-container *ngIf="!isLoading">
+      <div class="table-card">
+        <table class="app-table logs-table">
+          <thead>
+            <tr>
+              <th scope="col" (click)="onSort('id')" class="sortable">
+                <span>Log</span>
+                <ion-icon [name]="getSortIcon('id')" aria-hidden="true"></ion-icon>
+              </th>
+              <th scope="col" (click)="onSort('action')" class="sortable is-center">
+                <span>Action</span>
+                <ion-icon [name]="getSortIcon('action')" aria-hidden="true"></ion-icon>
+              </th>
+              <th scope="col">D&eacute;tails</th>
+              <th scope="col" (click)="onSort('createdAt')" class="sortable is-center">
+                <span>Date</span>
+                <ion-icon [name]="getSortIcon('createdAt')" aria-hidden="true"></ion-icon>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let log of pagedLogs">
+              <td>
+                <div class="log-meta">
+                  <span class="meta-title">Log #{{ log.id }}</span>
+                  <span class="meta-sub">Admin #{{ log.adminId }}</span>
+                  <ion-badge color="secondary" mode="md" class="entity-badge" *ngIf="log.entityId !== null">
+                    Cible #{{ log.entityId }}
+                  </ion-badge>
+                  <span class="meta-sub" *ngIf="log.entityId === null">Cible non sp&eacute;cifi&eacute;e</span>
+                </div>
+              </td>
+              <td class="is-center">
+                <ion-chip [color]="getActionColor(log.action)" class="action-chip" mode="md">
+                  <ion-icon name="list-outline" slot="start" aria-hidden="true"></ion-icon>
+                  {{ formatAction(log.action) }}
+                </ion-chip>
+              </td>
+              <td>
+                <ng-container *ngIf="log.detailEntries.length; else plainDetail">
+                  <ul class="detail-list">
+                    <li *ngFor="let detail of log.detailEntries">
+                      <span class="label">{{ detail.label }}</span>
+                      <span class="value">{{ detail.value }}</span>
+                    </li>
+                  </ul>
+                </ng-container>
+                <ng-template #plainDetail>
+                  <span class="detail-text">{{ log.details || 'Aucun d&eacute;tail fourni' }}</span>
+                </ng-template>
+              </td>
+              <td class="is-center">
+                <span class="date-text">{{ formatDate(log.createdAt) }}</span>
+              </td>
+            </tr>
+            <tr *ngIf="pagedLogs.length === 0">
+              <td colspan="4">
+                <div class="table-empty">
+                  <ion-icon name="list-outline" aria-hidden="true"></ion-icon>
+                  <h3>Aucun log trouv&eacute;</h3>
+                  <p>Aucun journal ne correspond &agrave; votre recherche.</p>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <nav class="table-pagination" aria-label="Pagination des logs">
+        <div class="page-controls">
+          <ion-button size="small" fill="outline" (click)="goToPage(1)" [disabled]="currentPage === 1">&laquo;</ion-button>
+          <ion-button size="small" fill="outline" (click)="goToPage(currentPage - 1)" [disabled]="currentPage === 1">&lsaquo;</ion-button>
+          <ng-container *ngFor="let p of getPages()">
+            <ion-button size="small" [fill]="p === currentPage ? 'solid' : 'outline'" (click)="goToPage(p)">
+              {{ p }}
+            </ion-button>
+          </ng-container>
+          <ion-button size="small" fill="outline" (click)="goToPage(currentPage + 1)" [disabled]="currentPage === totalPages">&rsaquo;</ion-button>
+          <ion-button size="small" fill="outline" (click)="goToPage(totalPages)" [disabled]="currentPage === totalPages">&raquo;</ion-button>
+        </div>
+      </nav>
+    </ng-container>
+
+    <ion-toast
+      [isOpen]="!!toastMessage"
+      [message]="toastMessage"
+      [duration]="2000"
+      (didDismiss)="toastMessage = ''"
+    ></ion-toast>
+  </section>
+</ion-content>
