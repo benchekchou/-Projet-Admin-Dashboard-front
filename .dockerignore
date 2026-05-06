@@ -1,0 +1,9 @@
+node_modules
+.angular
+.git
+.gitignore
+.idea
+out-tsc
+www
+*.md
+karma.conf.js
